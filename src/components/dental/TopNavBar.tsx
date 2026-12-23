@@ -45,15 +45,15 @@ export function TopNavBar({
   const totalModels = modelsList.length;
 
   return (
-    <header className="h-14 shrink-0 border-b border-[#213846] bg-[#0f1c24]/95 backdrop-blur px-4 lg:px-6 flex items-center justify-between print:hidden">
+    <header className="h-[64px] shrink-0 border-b border-[#26323d] bg-[#101720] px-4 lg:px-6 flex items-center justify-between print:hidden">
       {/* Brand + Clinician */}
       <div className="flex items-center gap-3 min-w-0">
-        <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-teal-500/15 border border-teal-400/30 text-teal-300 shadow-inner">
+        <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-[#18312f] border border-[#2d655d] text-[#67d8c7]">
           <ScanLine className="h-5 w-5" />
         </div>
         <div className="flex items-center gap-2.5 min-w-0">
-          <span className="font-semibold tracking-tight text-[#e6f1f5] text-sm sm:text-base truncate">
-            Dental AI Diagnostic Suite
+          <span className="font-semibold tracking-tight text-[#f3f6f8] text-sm sm:text-[15px] truncate">
+            Radiology Console
           </span>
           <span className="hidden sm:inline text-[#385869]">|</span>
           <div className="hidden sm:flex items-center gap-2">
