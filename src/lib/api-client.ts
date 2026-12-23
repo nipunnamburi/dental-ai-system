@@ -13,6 +13,7 @@ import type {
   ToothConditionClass,
   ToothSegmentation,
 } from '@/types/radiograph';
+import { parseFdiNumber } from '@/lib/fdi-number';
 
 export const API_BASE_URL =
   process.env.NEXT_PUBLIC_API_BASE_URL?.replace(/\/+$/, '') ||
@@ -283,13 +284,6 @@ function computeBadgePosition(
   ];
 }
 
-function normalizeFdiOrDefault(raw: string): FdiNumber {
-  if (raw in FDI_NAMES) {
-    return raw as FdiNumber;
-  }
-  return '46';
-}
-
 function mapStructuralAnomaly(
   anom: BackendStructuralAnomaly
 ): StructuralAnomaly {
@@ -325,6 +319,7 @@ export function mapBackendResponseToRecord(
   displayDims?: { width: number; height: number }
 ): AnalyzedScanRecord {
   const teeth: ToothSegmentation[] = res.teeth.map((t) => {
+    const fdi = parseFdiNumber(t.fdi);
     const cond = CONDITION_TO_FRONTEND[t.condition] ?? 'normal';
     const noteParts = [t.notes ?? undefined];
     if (t.raw_roi_class && cond !== 'normal') {
@@ -332,14 +327,14 @@ export function mapBackendResponseToRecord(
     }
     return {
       id: t.id,
-      fdi: t.fdi,
-      label: t.label || FDI_NAMES[t.fdi] || `Tooth #${t.fdi}`,
+      fdi,
+      label: t.label || FDI_NAMES[fdi] || `Tooth #${fdi}`,
       condition: cond,
       confidence: t.confidence,
       polygon: t.normalized_polygon,
       centroid: t.normalized_centroid,
       badgePosition: computeBadgePosition(
-        t.fdi,
+        fdi,
         t.normalized_polygon,
         t.normalized_centroid
       ),
@@ -348,7 +343,7 @@ export function mapBackendResponseToRecord(
   });
 
   const implants: ImplantFinding[] = res.implants.map((imp) => {
-    const fdi = normalizeFdiOrDefault(imp.fdi);
+    const fdi = parseFdiNumber(imp.fdi);
     return {
       id: imp.id,
       fdi,
@@ -369,27 +364,33 @@ export function mapBackendResponseToRecord(
   });
 
   const missingTeeth: MissingToothFinding[] =
-    res.arch_summary.missing_details.map((m) => ({
-      fdi: m.fdi,
-      label: FDI_NAMES[m.fdi] || `Tooth #${m.fdi}`,
-      regionCenter: m.normalized_region_center,
-      notes:
-        m.notes ??
-        m.status
-          .replace(/_/g, ' ')
-          .replace(/^\w/, (ch) => ch.toUpperCase()),
-    }));
+    res.arch_summary.missing_details.map((m) => {
+      const fdi = parseFdiNumber(m.fdi);
+      return {
+        fdi,
+        label: FDI_NAMES[fdi] || `Tooth #${fdi}`,
+        regionCenter: m.normalized_region_center,
+        notes:
+          m.notes ??
+          m.status
+            .replace(/_/g, ' ')
+            .replace(/^\w/, (ch) => ch.toUpperCase()),
+      };
+    });
 
   const impactedTeeth: ImpactedToothFinding[] =
-    res.arch_summary.impacted_teeth.map((imp) => ({
-      fdi: imp.fdi,
-      classification: imp.classification,
-      centroid: imp.normalized_centroid,
-      severity: imp.severity,
-      notes: `Angulation ${imp.angulation_deg.toFixed(1)}°${
-        imp.infra_occluded ? ' · Infra-occluded' : ''
-      }`,
-    }));
+    res.arch_summary.impacted_teeth.map((imp) => {
+      const fdi = parseFdiNumber(imp.fdi);
+      return {
+        fdi,
+        classification: imp.classification,
+        centroid: imp.normalized_centroid,
+        severity: imp.severity,
+        notes: `Angulation ${imp.angulation_deg.toFixed(1)}°${
+          imp.infra_occluded ? ' · Infra-occluded' : ''
+        }`,
+      };
+    });
 
   const supernumerary: SupernumeraryFinding[] =
     res.arch_summary.supernumerary_teeth.map((sup) => ({

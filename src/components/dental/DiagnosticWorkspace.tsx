@@ -53,7 +53,6 @@ export function DiagnosticWorkspace() {
     highlightCriticalAnomalies: true,
     clinicName: 'Dental AI Diagnostic Center',
     clinicianName: 'Dr. A. Patel',
-    useOfflineMockFallback: false,
   });
 
   const refreshBackendHealth = useCallback(async () => {
@@ -144,7 +143,6 @@ export function DiagnosticWorkspace() {
         imageWidth: dims.width,
         imageHeight: dims.height,
         clinician: settings.clinicianName,
-        allowMockFallback: settings.useOfflineMockFallback,
       });
       setRecords((prev) => [newRecord, ...prev]);
       setActiveScanId(newRecord.scan.id);

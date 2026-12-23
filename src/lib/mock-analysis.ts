@@ -451,7 +451,7 @@ export const INITIAL_SCAN_RECORDS: AnalyzedScanRecord[] = [
     },
     analysis: {
       scanId: 'scan-opg-20260412',
-      modelVersion: 'DentSeg-OPG v2.4 (YOLO11-Seg)',
+      modelVersion: 'Static demo annotations (not model output)',
       inferenceTimeMs: 312,
       overallRisk: 'High',
       summaryNotes:
@@ -486,7 +486,7 @@ export const INITIAL_SCAN_RECORDS: AnalyzedScanRecord[] = [
     },
     analysis: {
       scanId: 'scan-opg-20260328',
-      modelVersion: 'DentSeg-OPG v2.4 (YOLO11-Seg)',
+      modelVersion: 'Static demo annotations (not model output)',
       inferenceTimeMs: 284,
       overallRisk: 'Moderate',
       summaryNotes:
@@ -528,7 +528,7 @@ export const INITIAL_SCAN_RECORDS: AnalyzedScanRecord[] = [
     },
     analysis: {
       scanId: 'scan-opg-20260214',
-      modelVersion: 'DentSeg-OPG v2.4 (YOLO11-Seg)',
+      modelVersion: 'Static demo annotations (not model output)',
       inferenceTimeMs: 268,
       overallRisk: 'Moderate',
       summaryNotes:
@@ -561,37 +561,28 @@ export interface AnalyzeRadiographRequest {
   patientDob?: string;
   clinicalIndication?: string;
   clinician?: string;
-  allowMockFallback?: boolean;
 }
 
 /**
  * Primary radiograph analysis entry point.
- * Calls the live FastAPI + ONNX Runtime backend (`POST /api/analyze`) when a File is supplied,
- * with optional simulated fallback if `allowMockFallback` is enabled and the backend is offline.
+ * Uploaded radiographs are analyzed by the live backend only; simulated overlays are
+ * not image-derived and are never used as a fallback for an uploaded file.
  */
 export async function analyzeRadiograph(
   request: AnalyzeRadiographRequest
 ): Promise<AnalyzedScanRecord> {
   if (request.file) {
-    try {
-      return await analyzeRadiographLive({
-        file: request.file,
-        imageUrl: request.imageUrl,
-        imageWidth: request.imageWidth,
-        imageHeight: request.imageHeight,
-        patientId: request.patientId,
-        patientName: request.patientName,
-        patientDob: request.patientDob,
-        clinician: request.clinician,
-        clinicalIndication: request.clinicalIndication,
-      });
-    } catch (err) {
-      if (!request.allowMockFallback) {
-        throw err;
-      }
-      // Graceful offline fallback when explicitly enabled in Settings
-      return analyzeRadiographSimulated(request);
-    }
+    return analyzeRadiographLive({
+      file: request.file,
+      imageUrl: request.imageUrl,
+      imageWidth: request.imageWidth,
+      imageHeight: request.imageHeight,
+      patientId: request.patientId,
+      patientName: request.patientName,
+      patientDob: request.patientDob,
+      clinician: request.clinician,
+      clinicalIndication: request.clinicalIndication,
+    });
   }
 
   return analyzeRadiographSimulated(request);
@@ -600,6 +591,12 @@ export async function analyzeRadiograph(
 export async function analyzeRadiographSimulated(
   request: AnalyzeRadiographRequest
 ): Promise<AnalyzedScanRecord> {
+  if (request.file) {
+    throw new Error(
+      'Synthetic analysis cannot provide image-derived findings for an uploaded radiograph.'
+    );
+  }
+
   // Simulate realistic model inference latency
   await new Promise((resolve) => setTimeout(resolve, 900));
 
@@ -738,7 +735,7 @@ export async function analyzeRadiographSimulated(
 
   const analysis: AnalysisResult = {
     scanId,
-    modelVersion: 'DentSeg-OPG v2.4 (Simulated Client Inference)',
+    modelVersion: 'Synthetic demo output (not image-derived)',
     inferenceTimeMs: 340,
     overallRisk: 'Moderate',
     summaryNotes:

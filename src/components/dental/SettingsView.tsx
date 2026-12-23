@@ -156,23 +156,6 @@ export function SettingsView({
           </div>
         </div>
 
-        <div className="flex items-center justify-between pt-3 border-t border-[#1e3340]">
-          <div>
-            <p className="text-xs font-medium text-[#e6f1f5]">
-              Allow Simulated Offline Fallback
-            </p>
-            <p className="text-[11px] text-[#7a97a7]">
-              Use client-side simulated overlay if the FastAPI backend is offline
-            </p>
-          </div>
-          <Switch
-            checked={settings.useOfflineMockFallback}
-            onCheckedChange={(checked) =>
-              onUpdateSettings({ useOfflineMockFallback: checked })
-            }
-          />
-        </div>
-
         <div className="rounded-lg bg-[#0d181e] border border-[#1f3542] p-3.5 space-y-2.5 text-[11px] text-[#8aa4b3]">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>

@@ -170,6 +170,5 @@ export interface DiagnosticSettings {
   highlightCriticalAnomalies: boolean;
   clinicName: string;
   clinicianName: string;
-  useOfflineMockFallback: boolean;
 }
 
