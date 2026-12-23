@@ -32,25 +32,25 @@
 }
 
 :root {
-  --background: #0d181e;
-  --foreground: #e6f1f5;
-  --card: #13222b;
-  --card-foreground: #e6f1f5;
-  --popover: #13222b;
-  --popover-foreground: #e6f1f5;
-  --primary: #14b8a6;
-  --primary-foreground: #06211e;
-  --secondary: #192d38;
-  --secondary-foreground: #d1e4ec;
-  --muted: #162832;
-  --muted-foreground: #8aa4b3;
-  --accent: #1b3340;
-  --accent-foreground: #5eead4;
+  --background: #0b1117;
+  --foreground: #edf2f5;
+  --card: #111922;
+  --card-foreground: #edf2f5;
+  --popover: #111922;
+  --popover-foreground: #edf2f5;
+  --primary: #2dd4bf;
+  --primary-foreground: #08201d;
+  --secondary: #17212b;
+  --secondary-foreground: #dce6ec;
+  --muted: #151e27;
+  --muted-foreground: #96a5b2;
+  --accent: #1b2935;
+  --accent-foreground: #67e8f9;
   --destructive: #ef4444;
-  --border: #213846;
-  --input: #1d323f;
-  --ring: #2dd4bf;
-  --radius: 0.625rem;
+  --border: #26323d;
+  --input: #1b2631;
+  --ring: #5eead4;
+  --radius: 0.5rem;
 }
 
 @layer base {
@@ -59,10 +59,20 @@
   }
   html,
   body {
-    background-color: #0d181e;
-    color: #e6f1f5;
+    background-color: #0b1117;
+    color: #edf2f5;
     font-family: var(--font-geist-sans), system-ui, -apple-system, sans-serif;
   }
+}
+
+button,
+input,
+[role="button"] {
+  -webkit-tap-highlight-color: transparent;
+}
+
+nextjs-portal {
+  display: none;
 }
 
 /* Clinical dark scrollbar */

@@ -61,10 +61,10 @@ export function PatientSidebar({
   };
 
   return (
-    <aside className="w-full lg:w-[270px] xl:w-[290px] shrink-0 bg-[#111e26] border-b lg:border-b-0 lg:border-r border-[#213846] flex flex-col overflow-hidden print:hidden">
+    <aside className="w-full lg:w-[270px] xl:w-[290px] shrink-0 bg-[#0f161e] border-b lg:border-b-0 lg:border-r border-[#26323d] flex flex-col overflow-hidden print:hidden">
       <div className="p-4 flex flex-col gap-4 flex-1 overflow-y-auto">
         {/* Patient Case Details */}
-        <section className="rounded-xl border border-[#213846] bg-[#13222b] p-3.5 shadow-sm">
+        <section className="rounded-lg border border-[#26323d] bg-[#111922] p-3.5">
           <div className="flex items-center justify-between mb-2.5">
             <h2 className="text-[11px] font-semibold uppercase tracking-wider text-teal-300/90">
               Patient Case

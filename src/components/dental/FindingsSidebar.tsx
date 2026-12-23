@@ -39,7 +39,7 @@ export function FindingsSidebar({
   const highlightFdi = hoveredTarget?.fdi ?? activeTarget?.fdi ?? null;
 
   return (
-    <aside className="w-full lg:w-[320px] xl:w-[345px] shrink-0 bg-[#111e26] border-t lg:border-t-0 lg:border-l border-[#213846] flex flex-col overflow-hidden print:hidden">
+    <aside className="w-full lg:w-[320px] xl:w-[345px] shrink-0 bg-[#0f161e] border-t lg:border-t-0 lg:border-l border-[#26323d] flex flex-col overflow-hidden print:hidden">
       <div className="px-4 py-3 border-b border-[#1d3340] flex items-center justify-between">
         <h2 className="text-xs font-semibold uppercase tracking-wider text-[#d5e6ef]">
           Diagnostic Findings

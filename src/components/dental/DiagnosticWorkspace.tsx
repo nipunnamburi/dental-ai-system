@@ -177,7 +177,7 @@ export function DiagnosticWorkspace() {
   };
 
   return (
-    <div className="min-h-screen lg:h-screen flex flex-col bg-[#0d181e] text-[#e6f1f5] lg:overflow-hidden">
+    <div className="min-h-screen lg:h-screen flex flex-col bg-[#0b1117] text-[#edf2f5] lg:overflow-hidden">
       <TopNavBar
         activeTab={activeTab}
         onTabChange={setActiveTab}
@@ -231,7 +231,7 @@ export function DiagnosticWorkspace() {
             />
 
             {/* Bottom Action Bar */}
-            <footer className="h-14 shrink-0 border-t border-[#1d3340] bg-[#0f1c24] px-4 flex items-center justify-between gap-3 print:hidden">
+            <footer className="h-14 shrink-0 border-t border-[#26323d] bg-[#101720] px-4 flex items-center justify-between gap-3 print:hidden">
               <div className="hidden sm:flex items-center gap-3 text-xs text-[#8aa4b3] min-w-0">
                 <span className="inline-flex items-center gap-1.5 font-mono text-teal-300">
                   <FileCheck2 className="h-4 w-4 shrink-0" />

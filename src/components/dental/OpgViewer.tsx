@@ -259,9 +259,9 @@ export function OpgViewer({
   const highlightFdi = hoveredTarget?.fdi ?? activeTarget?.fdi ?? null;
 
   return (
-    <section className="flex-1 min-w-0 flex flex-col bg-[#0a1319] relative overflow-hidden">
+    <section className="flex-1 min-w-0 flex flex-col bg-[#090e13] relative overflow-hidden">
       {/* Top Viewer Controls Bar */}
-      <div className="h-12 shrink-0 border-b border-[#1d3340] bg-[#0f1c24] px-3 sm:px-4 flex items-center justify-between gap-3 print:hidden">
+      <div className="h-12 shrink-0 border-b border-[#26323d] bg-[#101720] px-3 sm:px-4 flex items-center justify-between gap-3 print:hidden">
         {/* Left: Brightness & Contrast quick slider */}
         <div className="flex items-center gap-3 min-w-0">
           <div className="flex items-center gap-2">
