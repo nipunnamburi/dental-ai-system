@@ -249,7 +249,7 @@ export function DiagnosticWorkspace() {
   };
 
   return (
-    <div className="enterprise-shell min-h-screen lg:h-screen flex flex-col lg:overflow-hidden">
+    <div className="enterprise-shell min-h-screen lg:h-screen flex flex-col lg:overflow-hidden print:hidden">
       <TopNavBar
         activeTab={activeTab}
         onTabChange={setActiveTab}
@@ -389,24 +389,30 @@ export function DiagnosticWorkspace() {
             />
 
             {/* Bottom Action Bar */}
-            <footer className="enterprise-dashboard-footer min-h-14 shrink-0 border-t px-3 lg:px-4 py-2 flex items-center justify-between gap-2 print:hidden">
+            <footer className="enterprise-dashboard-footer min-h-14 shrink-0 border-t px-3 lg:px-4 py-2 flex flex-wrap xl:flex-nowrap items-center justify-between gap-x-3 gap-y-2 print:hidden">
               <div className="hidden sm:flex items-center gap-2 text-xs text-[#94a6b8] min-w-0 whitespace-nowrap">
                 <span className="inline-flex items-center gap-1.5 font-mono font-semibold tabular-nums text-[#5ecad0] shrink-0 whitespace-nowrap">
                   <FileCheck2 className="h-4 w-4 shrink-0" />
                   {activeRecord.scan.scanCode}
                 </span>
-                <span className="text-[#2d3f50] shrink-0">•</span>
-                <span className="truncate min-w-0 tabular-nums">
-                  {filteredAnalysis.teeth.length} teeth segmented •{' '}
-                  {filteredAnalysis.implants.length} implants
+                <span className="hidden xl:inline text-[#2d3f50] shrink-0">•</span>
+                <span className="hidden xl:inline tabular-nums shrink-0 whitespace-nowrap">
+                  {filteredAnalysis.teeth.length} teeth
+                  <span className="hidden 2xl:inline"> segmented</span>
+                  {' • '}
+                  {filteredAnalysis.implants.length}{' '}
+                  {filteredAnalysis.implants.length === 1 ? 'implant' : 'implants'}
                 </span>
                 {filteredAnalysis.structuralAnomalies.length > 0 && (
                   <>
                     <span className="text-[#2d3f50] shrink-0">•</span>
                     <span className="inline-flex items-center gap-1 text-[#f58a99] font-medium tabular-nums shrink-0 whitespace-nowrap">
                       <ShieldAlert className="h-3.5 w-3.5 shrink-0" />
-                      {filteredAnalysis.structuralAnomalies.length} structural
-                      alerts
+                      {filteredAnalysis.structuralAnomalies.length}
+                      <span className="hidden 2xl:inline"> structural</span>{' '}
+                      {filteredAnalysis.structuralAnomalies.length === 1
+                        ? 'alert'
+                        : 'alerts'}
                     </span>
                   </>
                 )}
@@ -477,6 +483,7 @@ export function DiagnosticWorkspace() {
               setActiveTarget(null);
               setHoveredTarget(null);
               setFocusRequest(null);
+              setConditionFilter(null);
             }
             setSettings((prev) => {
               const next = { ...prev, ...patch };

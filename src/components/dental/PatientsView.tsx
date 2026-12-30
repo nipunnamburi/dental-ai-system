@@ -109,7 +109,8 @@ export function PatientsView({
                       <td className="py-3.5 px-4 text-[#c5d1dc]">
                         <div className="flex flex-wrap gap-1.5">
                           <span className="rounded border border-[#233240] bg-[#141e28] px-1.5 py-0.5 text-[10px] font-medium tabular-nums text-[#c5d1dc]">
-                            {analysis.implants.length} Implants
+                            {analysis.implants.length}{' '}
+                            {analysis.implants.length === 1 ? 'Implant' : 'Implants'}
                           </span>
                           <span className="rounded border border-[#233240] bg-[#141e28] px-1.5 py-0.5 text-[10px] font-medium tabular-nums text-[#c5d1dc]">
                             {analysis.impactedTeeth.length} Impacted
@@ -117,7 +118,10 @@ export function PatientsView({
                           {analysis.structuralAnomalies.length > 0 && (
                             <span className="inline-flex items-center gap-1 rounded border border-[#5c212e] bg-[#2c1218] text-[#f58a99] px-1.5 py-0.5 text-[10px] font-medium tabular-nums">
                               <ShieldAlert className="h-3 w-3 shrink-0" />
-                              {analysis.structuralAnomalies.length} Alerts
+                              {analysis.structuralAnomalies.length}{' '}
+                              {analysis.structuralAnomalies.length === 1
+                                ? 'Alert'
+                                : 'Alerts'}
                             </span>
                           )}
                         </div>

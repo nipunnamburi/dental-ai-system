@@ -14,9 +14,14 @@ registerHooks({
   },
 });
 
-const { mapBackendResponseToRecord, toBackendAnalysisResponse } = await import(
-  './api-client.ts'
-);
+const {
+  API_BASE_URL,
+  analyzeRadiographLive,
+  downloadClinicalReportPdf,
+  fetchBackendHealth,
+  mapBackendResponseToRecord,
+  toBackendAnalysisResponse,
+} = await import('./api-client.ts');
 
 function makeBackendResponse(overrides = {}) {
   const base = {
@@ -681,4 +686,209 @@ test('toBackendAnalysisResponse converts simulated records to schema-valid paylo
   assert.equal(converted.structural_anomalies[0].type, 'Periapical Bone Loss');
   assert.equal(converted.structural_anomalies[0].bone_loss_mm, 1.8);
   assert.deepEqual(converted.structural_anomalies[0].bbox_xyxy, [500, 300, 600, 500]);
+});
+
+test('fetchBackendHealth returns health payload and surfaces HTTP errors', async () => {
+  const originalFetch = globalThis.fetch;
+  try {
+    const expected = {
+      status: 'ok',
+      onnxruntime_version: '1.21.0',
+      available_providers: ['CPUExecutionProvider'],
+      active_providers: ['CPUExecutionProvider'],
+      models: {},
+    };
+    let seenUrl = '';
+    let seenOptions = null;
+    globalThis.fetch = async (url, options) => {
+      seenUrl = String(url);
+      seenOptions = options;
+      return new Response(JSON.stringify(expected), {
+        status: 200,
+        headers: { 'Content-Type': 'application/json' },
+      });
+    };
+
+    const result = await fetchBackendHealth();
+    assert.equal(seenUrl, `${API_BASE_URL}/health`);
+    assert.equal(seenOptions.method, 'GET');
+    assert.equal(seenOptions.cache, 'no-store');
+    assert.deepEqual(result, expected);
+
+    globalThis.fetch = async () => new Response('Unavailable', { status: 503 });
+    await assert.rejects(
+      () => fetchBackendHealth(),
+      /Health check failed \(503\)/
+    );
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
+
+test('analyzeRadiographLive handles success, HTTP detail errors, and offline TypeError', async () => {
+  const originalFetch = globalThis.fetch;
+  const sampleFile = new File(['fake-opg'], 'scan.png', { type: 'image/png' });
+  const params = {
+    file: sampleFile,
+    imageUrl: 'blob:scan',
+    patientId: 'PM42',
+    patientName: 'Test Patient',
+    patientDob: '1990-05-14',
+    clinician: 'Dr. Test',
+    clinicalIndication: 'Screening',
+  };
+
+  try {
+    const backendPayload = makeBackendResponse({
+      scan: { patient_id: 'PM42', patient_name: 'Test Patient', patient_dob: '1990-05-14' },
+    });
+    let seenUrl = '';
+    let seenForm = null;
+    globalThis.fetch = async (url, options) => {
+      seenUrl = String(url);
+      seenForm = options.body;
+      return new Response(JSON.stringify(backendPayload), {
+        status: 200,
+        headers: { 'Content-Type': 'application/json' },
+      });
+    };
+
+    const record = await analyzeRadiographLive(params);
+    assert.equal(seenUrl, `${API_BASE_URL}/api/analyze`);
+    assert.ok(seenForm instanceof FormData);
+    assert.equal(seenForm.get('patient_id'), 'PM42');
+    assert.equal(seenForm.get('patient_dob'), '1990-05-14');
+    assert.equal(record.scan.patient.id, 'PM42');
+
+    globalThis.fetch = async () =>
+      new Response(JSON.stringify({ detail: 'Unsupported image format' }), {
+        status: 422,
+        headers: { 'Content-Type': 'application/json' },
+      });
+    await assert.rejects(
+      () => analyzeRadiographLive(params),
+      /Unsupported image format/
+    );
+
+    globalThis.fetch = async () => new Response('boom', { status: 500 });
+    await assert.rejects(
+      () => analyzeRadiographLive(params),
+      /Backend returned HTTP 500/
+    );
+
+    const networkErr = new TypeError('Failed to fetch');
+    globalThis.fetch = async () => {
+      throw networkErr;
+    };
+    await assert.rejects(() => analyzeRadiographLive(params), (err) => {
+      assert.ok(err instanceof Error);
+      assert.ok(err.message.includes(API_BASE_URL));
+      assert.match(err.message, /unreachable/i);
+      assert.strictEqual(err.cause, networkErr);
+      return true;
+    });
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
+
+test('downloadClinicalReportPdf handles success with deferred revoke, HTTP detail errors, and offline TypeError', async () => {
+  const originalFetch = globalThis.fetch;
+  const originalDocument = globalThis.document;
+  const originalWindow = globalThis.window;
+  const originalCreateObjectURL = URL.createObjectURL;
+  const originalRevokeObjectURL = URL.revokeObjectURL;
+
+  const record = mapBackendResponseToRecord(
+    makeBackendResponse(),
+    '/scans/live.png'
+  );
+
+  try {
+    let clicked = false;
+    let downloadAttr = '';
+    const revoked = [];
+    const scheduled = [];
+    let seenUrl = '';
+    let seenBody = null;
+
+    globalThis.document = {
+      createElement() {
+        return {
+          href: '',
+          download: '',
+          click() {
+            clicked = true;
+            downloadAttr = this.download;
+          },
+        };
+      },
+      body: {
+        appendChild() {},
+        removeChild() {},
+      },
+    };
+    globalThis.window = {
+      setTimeout(fn, ms) {
+        scheduled.push({ fn, ms });
+        return 1;
+      },
+    };
+    URL.createObjectURL = () => 'blob:mock-pdf';
+    URL.revokeObjectURL = (url) => {
+      revoked.push(url);
+    };
+
+    globalThis.fetch = async (url, options) => {
+      seenUrl = String(url);
+      seenBody = JSON.parse(options.body);
+      return new Response(new Blob(['%PDF-1.4'], { type: 'application/pdf' }), {
+        status: 200,
+        headers: { 'Content-Type': 'application/pdf' },
+      });
+    };
+
+    await downloadClinicalReportPdf(record, 'Apex Dental');
+    assert.equal(seenUrl, `${API_BASE_URL}/api/report`);
+    assert.equal(seenBody.format, 'pdf');
+    assert.equal(seenBody.clinic_name, 'Apex Dental');
+    assert.equal(clicked, true);
+    assert.equal(downloadAttr, 'OPG-20260514-PM10001-clinical-report.pdf');
+    assert.deepEqual(revoked, []);
+    assert.equal(scheduled.length, 1);
+    assert.equal(scheduled[0].ms, 1000);
+    scheduled[0].fn();
+    assert.deepEqual(revoked, ['blob:mock-pdf']);
+
+    globalThis.fetch = async () =>
+      new Response(JSON.stringify({ detail: 'Report renderer busy' }), {
+        status: 503,
+        headers: { 'Content-Type': 'application/json' },
+      });
+    await assert.rejects(
+      () => downloadClinicalReportPdf(record, 'Apex Dental'),
+      /Report renderer busy/
+    );
+
+    const networkErr = new TypeError('Failed to fetch');
+    globalThis.fetch = async () => {
+      throw networkErr;
+    };
+    await assert.rejects(
+      () => downloadClinicalReportPdf(record, 'Apex Dental'),
+      (err) => {
+        assert.ok(err instanceof Error);
+        assert.ok(err.message.includes(API_BASE_URL));
+        assert.match(err.message, /unreachable/i);
+        assert.strictEqual(err.cause, networkErr);
+        return true;
+      }
+    );
+  } finally {
+    globalThis.fetch = originalFetch;
+    globalThis.document = originalDocument;
+    globalThis.window = originalWindow;
+    URL.createObjectURL = originalCreateObjectURL;
+    URL.revokeObjectURL = originalRevokeObjectURL;
+  }
 });

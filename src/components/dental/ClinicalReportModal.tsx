@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   CheckCircle2,
   Download,
@@ -18,6 +18,7 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog';
 import { downloadClinicalReportPdf } from '@/lib/api-client';
+import { buildClinicalReportMarkdown } from '@/lib/clinical-report';
 import { CONDITION_STYLES } from '@/lib/clinical-theme';
 import type { AnalyzedScanRecord } from '@/types/radiograph';
 
@@ -26,80 +27,6 @@ interface ClinicalReportModalProps {
   onOpenChange: (open: boolean) => void;
   record: AnalyzedScanRecord;
   clinicName: string;
-}
-
-export function buildClinicalReportMarkdown(
-  record: AnalyzedScanRecord,
-  clinicName: string
-): string {
-  const { scan, analysis } = record;
-  const lines = [
-    `# ${clinicName} — AI Panoramic Radiograph Report`,
-    ``,
-    `**Scan Code:** ${scan.scanCode}  `,
-    `**Scan Date:** ${scan.scanDate}  `,
-    `**Patient Name:** ${scan.patient.name} (${scan.patient.id})  `,
-    `**DOB / Age / Sex:** ${scan.patient.dob} (${scan.patient.age}y / ${scan.patient.sex})  `,
-    `**Attending Clinician:** ${scan.clinician}  `,
-    `**Clinical Indication:** ${scan.patient.clinicalIndication}  `,
-    `**AI Model:** ${analysis.modelVersion} (${analysis.inferenceTimeMs} ms)  `,
-    `**Overall Risk Level:** ${analysis.overallRisk}`,
-    ``,
-    `## Diagnostic Summary`,
-    `${analysis.summaryNotes}`,
-    ``,
-    `## Key Findings`,
-    `- **Missing Teeth (FDI):** ${
-      analysis.missingTeeth.length
-        ? analysis.missingTeeth.map((m) => `#${m.fdi}`).join(', ')
-        : 'None'
-    }`,
-    `- **Impacted Teeth (FDI):** ${
-      analysis.impactedTeeth.length
-        ? analysis.impactedTeeth
-            .map((t) => `#${t.fdi} (${t.classification})`)
-            .join(', ')
-        : 'None'
-    }`,
-    `- **Supernumerary Findings:** ${
-      analysis.supernumerary.length
-        ? analysis.supernumerary
-            .map((s) => `${s.name} (${s.regionLabel})`)
-            .join(', ')
-        : 'None'
-    }`,
-    ``,
-    `## Dental Implants`,
-    ...(analysis.implants.length
-      ? analysis.implants.map(
-          (imp) =>
-            `- **${imp.label}** — Status: ${imp.statusLabel} | 4-Class: ${
-              CONDITION_STYLES[imp.condition].label
-            } (Confidence: ${Math.round(imp.confidence * 100)}%)`
-        )
-      : ['- No dental implants identified.']),
-    ``,
-    `## Structural Anomaly Alerts`,
-    ...(analysis.structuralAnomalies.length
-      ? analysis.structuralAnomalies.map(
-          (a) =>
-            `- **[${a.severity.toUpperCase()}] ${a.label} (Site #${
-              a.affectedFdi
-            }):** ${a.description}`
-        )
-      : ['- No structural bone loss anomalies detected.']),
-    ``,
-    `## 4-Class Segmentation Breakdown`,
-    `- Normal: ${analysis.conditionCounts.normal}`,
-    `- Cavity-Involved: ${analysis.conditionCounts.cavity_involved}`,
-    `- Impacted: ${analysis.conditionCounts.impacted}`,
-    `- Filling: ${analysis.conditionCounts.filling}`,
-    ``,
-    `---`,
-    `*Generated client-side by Dental AI Diagnostic Suite. Verify all AI-assisted annotations clinically prior to treatment.*`,
-  ];
-
-  return lines.join('\n');
 }
 
 export function triggerFileDownload(
@@ -125,8 +52,23 @@ export function ClinicalReportModal({
   clinicName,
 }: ClinicalReportModalProps) {
   const { scan, analysis } = record;
+  const contentRef = useRef<HTMLDivElement | null>(null);
+  const topFocusRef = useRef<HTMLDivElement | null>(null);
   const [isDownloadingPdf, setIsDownloadingPdf] = useState(false);
   const [pdfError, setPdfError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    if (contentRef.current) {
+      contentRef.current.scrollTop = 0;
+    }
+    const frame = requestAnimationFrame(() => {
+      if (contentRef.current) {
+        contentRef.current.scrollTop = 0;
+      }
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [open, scan.id]);
 
   const handleDownloadMarkdown = () => {
     const md = buildClinicalReportMarkdown(record, clinicName);
@@ -167,19 +109,25 @@ export function ClinicalReportModal({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="w-[calc(100%-1.5rem)] max-w-3xl sm:max-w-3xl max-h-[90vh] overflow-y-auto rounded-lg bg-[#0d141b] border border-[#233240] text-[#c5d1dc] shadow-2xl ring-0 print:static print:inset-auto print:translate-x-0 print:translate-y-0 print:overflow-visible print:max-h-none print:max-w-none print:w-full print:p-0 print:border-0 print:bg-white print:text-slate-900 print:shadow-none print:ring-0">
-        <DialogHeader className="print:hidden">
-          <DialogTitle className="text-lg font-semibold text-[#e8eef4] flex items-center gap-2">
-            <span>Clinical Radiograph Report</span>
-            <span className="font-mono text-xs bg-[#112a31] text-[#5ecad0] border border-[#1f5c63] rounded px-2 py-0.5">
-              {scan.scanCode}
-            </span>
-          </DialogTitle>
-          <DialogDescription className="text-xs text-[#8a9db1]">
-            Print to PDF or download a structured clinical summary for{' '}
-            {scan.patient.name}.
-          </DialogDescription>
-        </DialogHeader>
+      <DialogContent
+        ref={contentRef}
+        initialFocus={topFocusRef}
+        className="w-[calc(100%-1.5rem)] max-w-3xl sm:max-w-3xl max-h-[90vh] overflow-y-auto rounded-lg bg-[#0d141b] border border-[#233240] text-[#c5d1dc] shadow-2xl ring-0 print:static print:inset-auto print:translate-x-0 print:translate-y-0 print:overflow-visible print:max-h-none print:max-w-none print:w-full print:p-0 print:border-0 print:bg-white print:text-slate-900 print:shadow-none print:ring-0"
+      >
+        <div ref={topFocusRef} tabIndex={-1} className="outline-none print:hidden">
+          <DialogHeader>
+            <DialogTitle className="text-lg font-semibold text-[#e8eef4] flex items-center gap-2">
+              <span>Clinical Radiograph Report</span>
+              <span className="font-mono text-xs bg-[#112a31] text-[#5ecad0] border border-[#1f5c63] rounded px-2 py-0.5">
+                {scan.scanCode}
+              </span>
+            </DialogTitle>
+            <DialogDescription className="text-xs text-[#8a9db1]">
+              Print to PDF or download a structured clinical summary for{' '}
+              {scan.patient.name}.
+            </DialogDescription>
+          </DialogHeader>
+        </div>
 
         {/* Printable Report Sheet */}
         <div className="rounded-xl bg-white text-slate-900 p-6 space-y-5 border border-slate-200 shadow-inner print:border-0 print:p-0 print:shadow-none">

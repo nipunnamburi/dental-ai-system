@@ -113,21 +113,23 @@ export function OpgViewer({
 
   // Smoothly focus/center when a finding is clicked in the right panel
   useEffect(() => {
-    if (!focusRequest || !viewportRef.current) return;
-    const rect = viewportRef.current.getBoundingClientRect();
+    const svgEl = svgRef.current;
+    if (!focusRequest || !svgEl) return;
+    const svgRect = svgEl.getBoundingClientRect();
+    if (svgRect.width === 0 || svgRect.height === 0) return;
+    const baseImgWidth = svgRect.width / zoom;
+    const baseImgHeight = svgRect.height / zoom;
     const targetZoom = Math.max(zoom, 1.55);
     const [nx, ny] = focusRequest.target.point;
     // Offset pan relative to center (500, 250) in normalized space
     const dxNorm = (500 - nx) / 1000;
     const dyNorm = (250 - ny) / 500;
-    const approxImgWidth = rect.width * 0.92;
-    const approxImgHeight = approxImgWidth * (scan.imageHeight / scan.imageWidth);
 
     const frameId = requestAnimationFrame(() => {
       setZoom(targetZoom);
       setPan({
-        x: dxNorm * approxImgWidth * targetZoom,
-        y: dyNorm * approxImgHeight * targetZoom,
+        x: dxNorm * baseImgWidth * targetZoom,
+        y: dyNorm * baseImgHeight * targetZoom,
       });
     });
     return () => cancelAnimationFrame(frameId);
@@ -335,6 +337,7 @@ export function OpgViewer({
           <button
             type="button"
             onClick={onToggleMasks}
+            aria-pressed={showMasks}
             aria-label={showMasks ? 'Hide segmentation masks' : 'Show segmentation masks'}
             className={cn(
               'inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-medium border transition-colors cursor-pointer whitespace-nowrap',
@@ -350,6 +353,7 @@ export function OpgViewer({
           <button
             type="button"
             onClick={onToggleFdi}
+            aria-pressed={showFdi}
             aria-label={showFdi ? 'Hide FDI labels' : 'Show FDI labels'}
             className={cn(
               'inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-medium border transition-colors cursor-pointer whitespace-nowrap',
@@ -472,17 +476,31 @@ export function OpgViewer({
                   return (
                     <g
                       key={tooth.id}
-                      className="cursor-pointer transition-opacity duration-150"
+                      role="button"
+                      tabIndex={0}
+                      aria-label={targetObj.label}
+                      className="cursor-pointer transition-opacity duration-150 focus:outline-none"
                       style={{
                         opacity: dimmed ? 0.16 : isHighlighted ? 1 : overlayOpacity,
                       }}
                       onMouseEnter={() => onHoverTarget(targetObj)}
                       onMouseLeave={() => onHoverTarget(null)}
+                      onFocus={() => onHoverTarget(targetObj)}
+                      onBlur={() => onHoverTarget(null)}
                       onClick={(e) => {
                         e.stopPropagation();
                         onSelectTarget(
                           activeTarget?.id === tooth.id ? null : targetObj
                         );
+                      }}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter' || e.key === ' ') {
+                          e.preventDefault();
+                          e.stopPropagation();
+                          onSelectTarget(
+                            activeTarget?.id === tooth.id ? null : targetObj
+                          );
+                        }
                       }}
                     >
                       <polygon
@@ -527,17 +545,31 @@ export function OpgViewer({
                   return (
                     <g
                       key={imp.id}
-                      className="cursor-pointer transition-opacity duration-150"
+                      role="button"
+                      tabIndex={0}
+                      aria-label={targetObj.label}
+                      className="cursor-pointer transition-opacity duration-150 focus:outline-none"
                       style={{
                         opacity: dimmed ? 0.16 : isHighlighted ? 1 : 0.92,
                       }}
                       onMouseEnter={() => onHoverTarget(targetObj)}
                       onMouseLeave={() => onHoverTarget(null)}
+                      onFocus={() => onHoverTarget(targetObj)}
+                      onBlur={() => onHoverTarget(null)}
                       onClick={(e) => {
                         e.stopPropagation();
                         onSelectTarget(
                           activeTarget?.id === imp.id ? null : targetObj
                         );
+                      }}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter' || e.key === ' ') {
+                          e.preventDefault();
+                          e.stopPropagation();
+                          onSelectTarget(
+                            activeTarget?.id === imp.id ? null : targetObj
+                          );
+                        }
                       }}
                     >
                       <polygon
@@ -572,14 +604,28 @@ export function OpgViewer({
                   return (
                     <g
                       key={sup.id}
-                      className="cursor-pointer"
+                      role="button"
+                      tabIndex={0}
+                      aria-label={targetObj.label}
+                      className="cursor-pointer focus:outline-none"
                       onMouseEnter={() => onHoverTarget(targetObj)}
                       onMouseLeave={() => onHoverTarget(null)}
+                      onFocus={() => onHoverTarget(targetObj)}
+                      onBlur={() => onHoverTarget(null)}
                       onClick={(e) => {
                         e.stopPropagation();
                         onSelectTarget(
                           activeTarget?.id === sup.id ? null : targetObj
                         );
+                      }}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter' || e.key === ' ') {
+                          e.preventDefault();
+                          e.stopPropagation();
+                          onSelectTarget(
+                            activeTarget?.id === sup.id ? null : targetObj
+                          );
+                        }
                       }}
                     >
                       <polygon
@@ -613,14 +659,28 @@ export function OpgViewer({
                   return (
                     <g
                       key={anom.id}
-                      className="cursor-pointer"
+                      role="button"
+                      tabIndex={0}
+                      aria-label={targetObj.label}
+                      className="cursor-pointer focus:outline-none"
                       onMouseEnter={() => onHoverTarget(targetObj)}
                       onMouseLeave={() => onHoverTarget(null)}
+                      onFocus={() => onHoverTarget(targetObj)}
+                      onBlur={() => onHoverTarget(null)}
                       onClick={(e) => {
                         e.stopPropagation();
                         onSelectTarget(
                           activeTarget?.id === anom.id ? null : targetObj
                         );
+                      }}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter' || e.key === ' ') {
+                          e.preventDefault();
+                          e.stopPropagation();
+                          onSelectTarget(
+                            activeTarget?.id === anom.id ? null : targetObj
+                          );
+                        }
                       }}
                     >
                       <rect
@@ -820,53 +880,67 @@ export function OpgViewer({
               )}
 
               {/* 9. Clinical Annotation Pins */}
-              {annotations.map((pin, idx) => (
-                <g key={pin.id} className="pointer-events-none">
-                  <circle
-                    cx={pin.position[0]}
-                    cy={pin.position[1]}
-                    r={6.5}
-                    fill="#14b8a6"
-                    stroke="#042f2e"
-                    strokeWidth={1.5}
-                  />
-                  <text
-                    x={pin.position[0]}
-                    y={pin.position[1] + 3}
-                    textAnchor="middle"
-                    fill="#042f2e"
-                    fontSize="8.5"
-                    fontWeight="800"
-                  >
-                    {idx + 1}
-                  </text>
-                  <rect
-                    x={pin.position[0] + 10}
-                    y={pin.position[1] - 9}
-                    width={Math.min(180, pin.note.length * 6 + 16)}
-                    height={18}
-                    rx={4}
-                    fill="rgba(11, 23, 30, 0.9)"
-                    stroke="#2dd4bf"
-                    strokeWidth={0.8}
-                  />
-                  <text
-                    x={pin.position[0] + 17}
-                    y={pin.position[1] + 3}
-                    fill="#e2f4f8"
-                    fontSize="9.5"
-                  >
-                    {pin.note.slice(0, 26)}
-                  </text>
-                </g>
-              ))}
+              {annotations.map((pin, idx) => {
+                const labelText = pin.note.slice(0, 26);
+                const boxWidth = Math.min(180, pin.note.length * 6 + 16);
+                const boxHeight = 18;
+                const rawX = pin.position[0] + 10;
+                const boxX =
+                  rawX + boxWidth > 996
+                    ? Math.max(4, pin.position[0] - 10 - boxWidth)
+                    : rawX;
+                const boxY = Math.max(
+                  4,
+                  Math.min(500 - boxHeight - 4, pin.position[1] - 9)
+                );
+                return (
+                  <g key={pin.id} className="pointer-events-none">
+                    <circle
+                      cx={pin.position[0]}
+                      cy={pin.position[1]}
+                      r={6.5}
+                      fill="#14b8a6"
+                      stroke="#042f2e"
+                      strokeWidth={1.5}
+                    />
+                    <text
+                      x={pin.position[0]}
+                      y={pin.position[1] + 3}
+                      textAnchor="middle"
+                      fill="#042f2e"
+                      fontSize="8.5"
+                      fontWeight="800"
+                    >
+                      {idx + 1}
+                    </text>
+                    <rect
+                      x={boxX}
+                      y={boxY}
+                      width={boxWidth}
+                      height={boxHeight}
+                      rx={4}
+                      fill="rgba(11, 23, 30, 0.9)"
+                      stroke="#2dd4bf"
+                      strokeWidth={0.8}
+                    />
+                    <text
+                      x={boxX + 7}
+                      y={boxY + 12}
+                      fill="#e2f4f8"
+                      fontSize="9.5"
+                    >
+                      {labelText}
+                    </text>
+                  </g>
+                );
+              })}
             </svg>
           </div>
         </div>
 
         {/* Floating Diagnostic Inspection HUD (Top-Left) */}
         {displayedTooltip && (
-          <div className="pointer-events-none absolute top-3 left-3 max-w-xs rounded-lg border border-[#233240] bg-[#0d141b]/92 backdrop-blur-md px-3.5 py-2.5 shadow-[0_8px_24px_rgba(0,0,0,0.45)]">
+          <div className="pointer-events-none absolute top-3 left-3 z-10 max-w-xs rounded-lg border border-[#233240] bg-[#0d141b]/92 backdrop-blur-md px-3.5 py-2.5 shadow-[0_8px_24px_rgba(0,0,0,0.45)]">
             <div className="flex items-center justify-between gap-3">
               <span className="text-xs font-semibold text-[#e8eef4]">
                 {displayedTooltip.label}
@@ -1091,6 +1165,7 @@ export function OpgViewer({
             <span className="text-[#7f92a6] font-medium">Presets:</span>
             <button
               type="button"
+              aria-pressed={brightness === 105 && contrast === 108 && !inverted}
               onClick={() => {
                 setBrightness(105);
                 setContrast(108);
@@ -1107,6 +1182,7 @@ export function OpgViewer({
             </button>
             <button
               type="button"
+              aria-pressed={brightness === 96 && contrast === 145 && !inverted}
               onClick={() => {
                 setBrightness(96);
                 setContrast(145);
@@ -1123,6 +1199,7 @@ export function OpgViewer({
             </button>
             <button
               type="button"
+              aria-pressed={brightness === 115 && contrast === 128 && inverted}
               onClick={() => {
                 setBrightness(115);
                 setContrast(128);
@@ -1161,6 +1238,7 @@ function ToolIconButton({
         type="button"
         onClick={onClick}
         aria-label={label}
+        aria-pressed={active}
         className={cn(
           'h-7 w-7 sm:h-8 sm:w-8 rounded-md flex items-center justify-center transition-colors cursor-pointer shrink-0 border',
           active

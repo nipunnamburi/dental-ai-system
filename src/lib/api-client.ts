@@ -724,6 +724,16 @@ export async function fetchBackendHealth(
   return (await resp.json()) as BackendHealthResponse;
 }
 
+function wrapOfflineError(err: unknown, action: string): Error {
+  if (err instanceof TypeError) {
+    return new Error(
+      `Unable to ${action}: the FastAPI/ONNX backend at ${API_BASE_URL} appears unreachable. Ensure the backend server is running and try again.`,
+      { cause: err }
+    );
+  }
+  return err instanceof Error ? err : new Error(String(err));
+}
+
 export async function analyzeRadiographLive(
   params: LiveAnalyzeParams
 ): Promise<AnalyzedScanRecord> {
@@ -737,10 +747,15 @@ export async function analyzeRadiographLive(
     form.append('clinical_indication', params.clinicalIndication);
   }
 
-  const resp = await fetch(`${API_BASE_URL}/api/analyze`, {
-    method: 'POST',
-    body: form,
-  });
+  let resp: Response;
+  try {
+    resp = await fetch(`${API_BASE_URL}/api/analyze`, {
+      method: 'POST',
+      body: form,
+    });
+  } catch (err) {
+    throw wrapOfflineError(err, 'analyze the radiograph');
+  }
 
   if (!resp.ok) {
     let detail = `Backend returned HTTP ${resp.status}`;
@@ -765,15 +780,20 @@ export async function downloadClinicalReportPdf(
   clinicName: string
 ): Promise<void> {
   const analysisPayload = toBackendAnalysisResponse(record);
-  const resp = await fetch(`${API_BASE_URL}/api/report`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      analysis: analysisPayload,
-      format: 'pdf',
-      clinic_name: clinicName,
-    }),
-  });
+  let resp: Response;
+  try {
+    resp = await fetch(`${API_BASE_URL}/api/report`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        analysis: analysisPayload,
+        format: 'pdf',
+        clinic_name: clinicName,
+      }),
+    });
+  } catch (err) {
+    throw wrapOfflineError(err, 'generate the PDF report');
+  }
 
   if (!resp.ok) {
     let detail = `PDF report generation failed (${resp.status})`;

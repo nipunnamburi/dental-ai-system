@@ -2,11 +2,9 @@
 
 import React, { useState } from 'react';
 import { Download, Eye, FileDown, FileText, Loader2 } from 'lucide-react';
-import {
-  buildClinicalReportMarkdown,
-  triggerFileDownload,
-} from '@/components/dental/ClinicalReportModal';
+import { triggerFileDownload } from '@/components/dental/ClinicalReportModal';
 import { downloadClinicalReportPdf } from '@/lib/api-client';
+import { buildClinicalReportMarkdown } from '@/lib/clinical-report';
 import type { AnalyzedScanRecord } from '@/types/radiograph';
 
 interface ReportsViewProps {

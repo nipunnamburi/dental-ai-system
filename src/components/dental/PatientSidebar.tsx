@@ -177,7 +177,16 @@ export function PatientSidebar({
                         </span>
                       )}
                       {criticalCount > 0 && (
-                        <span className="inline-flex h-2 w-2 rounded-full bg-[#f43f5e]" />
+                        <>
+                          <span
+                            className="inline-flex h-2 w-2 rounded-full bg-[#f43f5e]"
+                            aria-hidden="true"
+                          />
+                          <span className="sr-only">
+                            {criticalCount} critical{' '}
+                            {criticalCount === 1 ? 'anomaly' : 'anomalies'}
+                          </span>
+                        </>
                       )}
                     </div>
                   </div>

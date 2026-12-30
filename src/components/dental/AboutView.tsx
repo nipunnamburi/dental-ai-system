@@ -56,9 +56,9 @@ const SOLUTIONS: SolutionRow[] = [
   // Implemented
   {
     id: 'light-enterprise-ui',
-    solution: 'Enterprise Light-Theme Workspace',
+    solution: 'Clinical Dark PACS Workstation',
     description:
-      'Light clinical design system, top navigation, context header with risk badge and metrics, and responsive layouts across all tabs.',
+      'Dark clinical PACS design system (IBM Plex Sans / IBM Plex Mono), top navigation, telemetry context header with risk badge, and responsive layouts across all tabs.',
     area: 'UI & Workspace',
     status: 'implemented',
     notes: 'Live across Dashboard, Patients, Reports, Settings, and About.',
