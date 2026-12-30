@@ -40,18 +40,18 @@ export function ReportsView({
   };
 
   return (
-    <div className="enterprise-data-view flex-1 overflow-y-auto p-6 max-w-5xl w-full mx-auto space-y-5">
+    <div className="enterprise-data-view flex-1 overflow-y-auto p-5 sm:p-6 max-w-5xl w-full mx-auto space-y-5 print:hidden">
       <div>
-        <h1 className="text-lg font-semibold text-[#e6f1f5]">
+        <h1 className="text-lg font-semibold text-[#e8eef4] tracking-[-0.015em]">
           Clinical Diagnostic Reports
         </h1>
-        <p className="text-xs text-[#8aa4b3]">
+        <p className="text-xs text-[#94a6b8] mt-0.5">
           Download ReportLab PDF reports, Markdown summaries, or preview structured findings for each OPG scan.
         </p>
       </div>
 
       {pdfError && (
-        <p className="rounded-lg border border-rose-500/40 bg-rose-500/10 px-3 py-2 text-xs text-rose-300">
+        <p className="rounded-md border border-[#5c212e] bg-[#2c1218] px-3 py-2 text-xs text-[#f58a99]">
           {pdfError}
         </p>
       )}
@@ -62,30 +62,30 @@ export function ReportsView({
           return (
             <div
               key={scan.id}
-              className="rounded-xl border border-[#213846] bg-[#13222b] p-4 flex flex-col justify-between gap-4"
+              className="rounded-lg border border-[#1c2834] bg-[#101820] p-4 flex flex-col justify-between gap-4 hover:border-[#2d3f50] transition-colors"
             >
               <div className="space-y-2">
-                <div className="flex items-center justify-between">
-                  <span className="inline-flex items-center gap-1.5 font-mono text-xs font-semibold text-teal-300">
-                    <FileText className="h-4 w-4" />
+                <div className="flex items-center justify-between gap-2">
+                  <span className="inline-flex items-center gap-1.5 font-mono text-xs font-semibold tabular-nums text-[#5ecad0]">
+                    <FileText className="h-4 w-4 shrink-0" />
                     {scan.scanCode}
                   </span>
-                  <span className="font-mono text-[11px] text-[#7a97a7]">
+                  <span className="font-mono text-[11px] tabular-nums text-[#7f92a6]">
                     {scan.scanDate}
                   </span>
                 </div>
-                <h2 className="text-sm font-semibold text-[#e6f1f5]">
+                <h2 className="text-sm font-semibold text-[#e8eef4]">
                   {scan.patient.name}{' '}
-                  <span className="font-mono text-xs text-[#7a97a7]">
+                  <span className="font-mono text-xs tabular-nums text-[#7f92a6]">
                     ({scan.patient.id})
                   </span>
                 </h2>
-                <p className="text-xs text-[#9ab3c2] line-clamp-3 leading-relaxed">
+                <p className="text-xs text-[#94a6b8] line-clamp-3 leading-relaxed">
                   {analysis.summaryNotes}
                 </p>
               </div>
 
-              <div className="flex flex-wrap items-center justify-end gap-2 pt-3 border-t border-[#1e3340]">
+              <div className="flex flex-wrap items-center justify-end gap-2 pt-3 border-t border-[#1c2834]">
                 <button
                   type="button"
                   onClick={() => {
@@ -96,28 +96,28 @@ export function ReportsView({
                       'text/markdown;charset=utf-8'
                     );
                   }}
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-[#284556] bg-[#0f1c24] hover:bg-[#172b37] px-3 py-1.5 text-xs font-medium text-[#cbe0eb] cursor-pointer"
+                  className="inline-flex items-center gap-1.5 rounded-md border border-[#233240] bg-[#141e28] hover:bg-[#1a2734] hover:border-[#2d3f50] px-3 py-1.5 text-xs font-medium text-[#c5d1dc] transition-colors cursor-pointer whitespace-nowrap"
                 >
-                  <Download className="h-3.5 w-3.5 text-teal-300" />
+                  <Download className="h-3.5 w-3.5 text-[#5ecad0]" />
                   Download .md
                 </button>
                 <button
                   type="button"
                   disabled={downloadingId === scan.id}
                   onClick={() => void handleDownloadPdf(record)}
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-[#284556] bg-[#0f1c24] hover:bg-[#172b37] disabled:opacity-60 px-3 py-1.5 text-xs font-medium text-[#cbe0eb] cursor-pointer"
+                  className="inline-flex items-center gap-1.5 rounded-md border border-[#233240] bg-[#141e28] hover:bg-[#1a2734] hover:border-[#2d3f50] disabled:opacity-60 px-3 py-1.5 text-xs font-medium text-[#c5d1dc] transition-colors cursor-pointer whitespace-nowrap"
                 >
                   {downloadingId === scan.id ? (
-                    <Loader2 className="h-3.5 w-3.5 animate-spin text-teal-300" />
+                    <Loader2 className="h-3.5 w-3.5 animate-spin text-[#5ecad0]" />
                   ) : (
-                    <FileDown className="h-3.5 w-3.5 text-teal-300" />
+                    <FileDown className="h-3.5 w-3.5 text-[#5ecad0]" />
                   )}
                   Download PDF
                 </button>
                 <button
                   type="button"
                   onClick={() => onPreviewReport(scan.id)}
-                  className="inline-flex items-center gap-1.5 rounded-lg bg-teal-500 hover:bg-teal-400 px-3 py-1.5 text-xs font-semibold text-[#051a18] cursor-pointer"
+                  className="inline-flex items-center gap-1.5 rounded-md bg-[#0d7a7f] hover:bg-[#119197] px-3 py-1.5 text-xs font-semibold text-[#f0fafa] transition-colors cursor-pointer whitespace-nowrap"
                 >
                   <Eye className="h-3.5 w-3.5" />
                   Open Report

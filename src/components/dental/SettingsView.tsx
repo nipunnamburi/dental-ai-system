@@ -26,28 +26,28 @@ export function SettingsView({
   onRefreshHealth,
 }: SettingsViewProps) {
   return (
-    <div className="enterprise-data-view flex-1 overflow-y-auto p-6 max-w-3xl w-full mx-auto space-y-5">
+    <div className="enterprise-data-view flex-1 overflow-y-auto p-5 sm:p-6 max-w-3xl w-full mx-auto space-y-5 print:hidden">
       <div>
-        <h1 className="text-lg font-semibold text-[#e6f1f5]">
+        <h1 className="text-lg font-semibold text-[#e8eef4] tracking-[-0.015em]">
           Diagnostic Viewer Settings
         </h1>
-        <p className="text-xs text-[#8aa4b3]">
+        <p className="text-xs text-[#94a6b8] mt-0.5">
           Configure segmentation overlay defaults, clinician metadata, and inference service preferences.
         </p>
       </div>
 
-      <section className="rounded-xl border border-[#213846] bg-[#13222b] p-5 space-y-4">
-        <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-teal-300">
+      <section className="rounded-lg border border-[#1c2834] bg-[#101820] p-5 space-y-4">
+        <div className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.08em] text-[#5ecad0]">
           <Sliders className="h-4 w-4" />
           Overlay & Display Preferences
         </div>
 
         <div className="space-y-2">
           <div className="flex items-center justify-between text-xs">
-            <span className="text-[#d5e6ef] font-medium">
+            <span className="text-[#e8eef4] font-medium">
               Segmentation Mask Opacity
             </span>
-            <span className="font-mono text-teal-300">
+            <span className="font-mono tabular-nums text-[#5ecad0]">
               {Math.round(settings.overlayOpacity * 100)}%
             </span>
           </div>
@@ -56,6 +56,7 @@ export function SettingsView({
             min={25}
             max={100}
             step={5}
+            aria-label="Segmentation Mask Opacity"
             onValueChange={(v) => {
               const next = Array.isArray(v) ? v[0] : v;
               onUpdateSettings({
@@ -67,10 +68,10 @@ export function SettingsView({
 
         <div className="space-y-2 pt-2">
           <div className="flex items-center justify-between text-xs">
-            <span className="text-[#d5e6ef] font-medium">
+            <span className="text-[#e8eef4] font-medium">
               AI Confidence Display Threshold
             </span>
-            <span className="font-mono text-teal-300">
+            <span className="font-mono tabular-nums text-[#5ecad0]">
               {Math.round(settings.confidenceThreshold * 100)}%
             </span>
           </div>
@@ -79,6 +80,7 @@ export function SettingsView({
             min={50}
             max={95}
             step={5}
+            aria-label="AI Confidence Display Threshold"
             onValueChange={(v) => {
               const next = Array.isArray(v) ? v[0] : v;
               onUpdateSettings({
@@ -88,34 +90,36 @@ export function SettingsView({
           />
         </div>
 
-        <div className="flex items-center justify-between pt-3 border-t border-[#1e3340]">
+        <div className="flex items-center justify-between gap-4 pt-3 border-t border-[#1c2834]">
           <div>
-            <p className="text-xs font-medium text-[#e6f1f5]">
+            <p className="text-xs font-medium text-[#e8eef4]">
               Show FDI Tooth Badges by Default
             </p>
-            <p className="text-[11px] text-[#7a97a7]">
+            <p className="text-[11px] text-[#7f92a6]">
               Display ISO 3950 / FDI notation (11–48) on OPG load
             </p>
           </div>
           <Switch
             checked={settings.showFdiByDefault}
+            aria-label="Show FDI Tooth Badges by Default"
             onCheckedChange={(checked) =>
               onUpdateSettings({ showFdiByDefault: checked })
             }
           />
         </div>
 
-        <div className="flex items-center justify-between pt-3 border-t border-[#1e3340]">
+        <div className="flex items-center justify-between gap-4 pt-3 border-t border-[#1c2834]">
           <div>
-            <p className="text-xs font-medium text-[#e6f1f5]">
+            <p className="text-xs font-medium text-[#e8eef4]">
               Show Segmentation Polygons by Default
             </p>
-            <p className="text-[11px] text-[#7a97a7]">
+            <p className="text-[11px] text-[#7f92a6]">
               Render color-coded tooth & implant overlays automatically
             </p>
           </div>
           <Switch
             checked={settings.showMasksByDefault}
+            aria-label="Show Segmentation Polygons by Default"
             onCheckedChange={(checked) =>
               onUpdateSettings({ showMasksByDefault: checked })
             }
@@ -123,55 +127,63 @@ export function SettingsView({
         </div>
       </section>
 
-      <section className="rounded-xl border border-[#213846] bg-[#13222b] p-5 space-y-4">
-        <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-teal-300">
+      <section className="rounded-lg border border-[#1c2834] bg-[#101820] p-5 space-y-4">
+        <div className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.08em] text-[#5ecad0]">
           <Server className="h-4 w-4" />
           Clinician & Inference Client Adapter
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
-            <label className="block text-[11px] text-[#8aa4b3] mb-1">
+            <label
+              htmlFor="settings-clinician-name"
+              className="block text-[11px] font-medium text-[#94a6b8] mb-1.5"
+            >
               Clinician Name
             </label>
             <input
+              id="settings-clinician-name"
               type="text"
               value={settings.clinicianName}
               onChange={(e) =>
                 onUpdateSettings({ clinicianName: e.target.value })
               }
-              className="w-full rounded-lg bg-[#0d181e] border border-[#243d4c] px-3 py-2 text-xs text-[#e6f1f5] focus:outline-none focus:border-teal-400"
+              className="w-full rounded-md bg-[#141e28] border border-[#233240] px-3 py-2 text-xs text-[#e8eef4] placeholder:text-[#6b7e92] focus:outline-none focus:border-[#22a8b0] transition-colors"
             />
           </div>
           <div>
-            <label className="block text-[11px] text-[#8aa4b3] mb-1">
+            <label
+              htmlFor="settings-clinic-name"
+              className="block text-[11px] font-medium text-[#94a6b8] mb-1.5"
+            >
               Clinic / Practice Header
             </label>
             <input
+              id="settings-clinic-name"
               type="text"
               value={settings.clinicName}
               onChange={(e) => onUpdateSettings({ clinicName: e.target.value })}
-              className="w-full rounded-lg bg-[#0d181e] border border-[#243d4c] px-3 py-2 text-xs text-[#e6f1f5] focus:outline-none focus:border-teal-400"
+              className="w-full rounded-md bg-[#141e28] border border-[#233240] px-3 py-2 text-xs text-[#e8eef4] placeholder:text-[#6b7e92] focus:outline-none focus:border-[#22a8b0] transition-colors"
             />
           </div>
         </div>
 
-        <div className="rounded-lg bg-[#0d181e] border border-[#1f3542] p-3.5 space-y-2.5 text-[11px] text-[#8aa4b3]">
+        <div className="rounded-md bg-[#0d141b] border border-[#1c2834] p-3.5 space-y-2.5 text-[11px] text-[#94a6b8]">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <div>
-              <span className="text-[#d5e6ef] font-medium">
+            <div className="min-w-0">
+              <span className="text-[#c5d1dc] font-medium">
                 FastAPI + ONNX Endpoint:{' '}
               </span>
-              <span className="font-mono text-teal-300">{API_BASE_URL}</span>
+              <span className="font-mono text-[#5ecad0] break-all">{API_BASE_URL}</span>
             </div>
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-2 shrink-0">
               <span
                 className={
                   backendState === 'online'
-                    ? 'rounded-full border border-emerald-500/40 bg-emerald-500/10 px-2 py-0.5 font-mono text-[10px] text-emerald-300'
+                    ? 'rounded-md border border-[#1f5745] bg-[#0e2620] px-2 py-0.5 font-mono text-[10px] tabular-nums text-[#5fd4a7]'
                     : backendState === 'offline'
-                    ? 'rounded-full border border-rose-500/40 bg-rose-500/10 px-2 py-0.5 font-mono text-[10px] text-rose-300'
-                    : 'rounded-full border border-[#284556] bg-[#13222b] px-2 py-0.5 font-mono text-[10px] text-[#8aa4b3]'
+                    ? 'rounded-md border border-[#5c212e] bg-[#2c1218] px-2 py-0.5 font-mono text-[10px] text-[#f58a99]'
+                    : 'rounded-md border border-[#233240] bg-[#141e28] px-2 py-0.5 font-mono text-[10px] text-[#94a6b8]'
                 }
               >
                 {backendState === 'online'
@@ -184,7 +196,7 @@ export function SettingsView({
                 <button
                   type="button"
                   onClick={onRefreshHealth}
-                  className="inline-flex items-center gap-1 rounded border border-[#284556] bg-[#13222b] hover:bg-[#192d39] px-2 py-0.5 text-[10px] text-[#cbe0eb] cursor-pointer"
+                  className="inline-flex items-center gap-1 rounded-md border border-[#233240] bg-[#141e28] hover:bg-[#1a2734] hover:border-[#2d3f50] px-2 py-0.5 text-[10px] text-[#c5d1dc] transition-colors cursor-pointer"
                 >
                   <RefreshCw className="h-3 w-3" />
                   Refresh
@@ -198,14 +210,14 @@ export function SettingsView({
               {Object.entries(backendHealth.models).map(([name, info]) => (
                 <div
                   key={name}
-                  className="flex items-center justify-between rounded border border-[#1d3340] bg-[#111e26] px-2.5 py-1.5"
+                  className="flex items-center justify-between rounded-md border border-[#1c2834] bg-[#101820] px-2.5 py-1.5"
                 >
-                  <span className="font-mono text-[#d5e6ef]">{name}</span>
+                  <span className="font-mono text-[#c5d1dc]">{name}</span>
                   <span
                     className={
                       info.status === 'loaded'
-                        ? 'font-mono text-[10px] text-emerald-300'
-                        : 'font-mono text-[10px] text-amber-300'
+                        ? 'font-mono text-[10px] text-[#5fd4a7]'
+                        : 'font-mono text-[10px] text-[#f0c35e]'
                     }
                   >
                     {info.status}

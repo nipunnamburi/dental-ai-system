@@ -51,6 +51,7 @@ export interface StructuralAnomaly {
   severity: AnomalySeverity;
   affectedFdi: FdiNumber | string;
   measurementMm?: number;
+  confidence?: number;
   /** Highlight bounding box [x, y, width, height] in 1000x500 space */
   region: [number, number, number, number];
   description: string;
@@ -160,7 +161,7 @@ export interface AnnotationPin {
   createdAt: string;
 }
 
-export type AppNavTab = 'dashboard' | 'patients' | 'reports' | 'settings';
+export type AppNavTab = 'dashboard' | 'patients' | 'reports' | 'settings' | 'about';
 
 export interface DiagnosticSettings {
   overlayOpacity: number;

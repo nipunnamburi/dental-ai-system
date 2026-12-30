@@ -167,15 +167,15 @@ export function ClinicalReportModal({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-3xl max-h-[90vh] overflow-y-auto bg-[#0f1c24] border-[#264252] text-[#e6f1f5] print:max-w-none print:max-h-none print:border-0 print:bg-white print:text-slate-900 print:shadow-none">
+      <DialogContent className="w-[calc(100%-1.5rem)] max-w-3xl sm:max-w-3xl max-h-[90vh] overflow-y-auto rounded-lg bg-[#0d141b] border border-[#233240] text-[#c5d1dc] shadow-2xl ring-0 print:static print:inset-auto print:translate-x-0 print:translate-y-0 print:overflow-visible print:max-h-none print:max-w-none print:w-full print:p-0 print:border-0 print:bg-white print:text-slate-900 print:shadow-none print:ring-0">
         <DialogHeader className="print:hidden">
-          <DialogTitle className="text-lg font-semibold text-[#e6f1f5] flex items-center gap-2">
+          <DialogTitle className="text-lg font-semibold text-[#e8eef4] flex items-center gap-2">
             <span>Clinical Radiograph Report</span>
-            <span className="font-mono text-xs bg-teal-500/15 text-teal-300 border border-teal-500/40 rounded px-2 py-0.5">
+            <span className="font-mono text-xs bg-[#112a31] text-[#5ecad0] border border-[#1f5c63] rounded px-2 py-0.5">
               {scan.scanCode}
             </span>
           </DialogTitle>
-          <DialogDescription className="text-xs text-[#8aa4b3]">
+          <DialogDescription className="text-xs text-[#8a9db1]">
             Print to PDF or download a structured clinical summary for{' '}
             {scan.patient.name}.
           </DialogDescription>
@@ -402,7 +402,7 @@ export function ClinicalReportModal({
         </div>
 
         {pdfError && (
-          <p className="rounded-lg border border-rose-500/40 bg-rose-500/10 px-3 py-2 text-xs text-rose-300 print:hidden">
+          <p className="rounded-lg border border-[#5c212e] bg-[#2c1218] px-3 py-2 text-xs text-[#f58a99] print:hidden">
             {pdfError}
           </p>
         )}
@@ -412,32 +412,32 @@ export function ClinicalReportModal({
           <button
             type="button"
             onClick={handleDownloadJson}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-[#284556] bg-[#13222b] hover:bg-[#192d39] px-3 py-2 text-xs font-medium text-[#cbe0eb] cursor-pointer"
+            className="inline-flex items-center gap-1.5 rounded-md border border-[#233240] bg-[#141e28] hover:bg-[#1a2734] hover:border-[#2d3f50] px-3 py-2 text-xs font-medium text-[#c5d1dc] cursor-pointer"
           >
-            <FileCode2 className="h-4 w-4 text-teal-300" />
+            <FileCode2 className="h-4 w-4 text-[#5ecad0]" />
             Export JSON
           </button>
           <button
             type="button"
             onClick={handleDownloadMarkdown}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-[#284556] bg-[#13222b] hover:bg-[#192d39] px-3 py-2 text-xs font-medium text-[#cbe0eb] cursor-pointer"
+            className="inline-flex items-center gap-1.5 rounded-md border border-[#233240] bg-[#141e28] hover:bg-[#1a2734] hover:border-[#2d3f50] px-3 py-2 text-xs font-medium text-[#c5d1dc] cursor-pointer"
           >
-            <Download className="h-4 w-4 text-teal-300" />
+            <Download className="h-4 w-4 text-[#5ecad0]" />
             Download Summary (.md)
           </button>
           <button
             type="button"
             onClick={handlePrintPdf}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-[#284556] bg-[#13222b] hover:bg-[#192d39] px-3 py-2 text-xs font-medium text-[#cbe0eb] cursor-pointer"
+            className="inline-flex items-center gap-1.5 rounded-md border border-[#233240] bg-[#141e28] hover:bg-[#1a2734] hover:border-[#2d3f50] px-3 py-2 text-xs font-medium text-[#c5d1dc] cursor-pointer"
           >
-            <Printer className="h-4 w-4 text-teal-300" />
+            <Printer className="h-4 w-4 text-[#5ecad0]" />
             Print View
           </button>
           <button
             type="button"
             disabled={isDownloadingPdf}
             onClick={() => void handleDownloadBackendPdf()}
-            className="inline-flex items-center gap-1.5 rounded-lg bg-teal-500 hover:bg-teal-400 disabled:opacity-60 px-4 py-2 text-xs font-semibold text-[#051a18] cursor-pointer"
+            className="inline-flex items-center gap-1.5 rounded-md bg-[#0d7a7f] hover:bg-[#119197] disabled:opacity-60 px-4 py-2 text-xs font-semibold text-[#f0fafa] cursor-pointer"
           >
             {isDownloadingPdf ? (
               <Loader2 className="h-4 w-4 animate-spin" />

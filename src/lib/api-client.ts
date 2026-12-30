@@ -139,6 +139,7 @@ export interface BackendAnalysisResponse {
     patient_id: string;
     patient_name: string;
     patient_dob?: string | null;
+    patient_sex?: 'M' | 'F' | 'Other' | null;
     scan_date: string;
     clinician: string;
     clinical_indication: string;
@@ -294,9 +295,79 @@ function mapStructuralAnomaly(
     severity: anom.severity === 'normal' ? 'info' : anom.severity,
     affectedFdi: anom.affected_fdi,
     measurementMm: anom.bone_loss_mm ?? undefined,
+    confidence: anom.confidence,
     region: anom.normalized_region,
     description: anom.description,
   };
+}
+
+function parseDobParts(
+  dob: string
+): { year: number; month: number; day: number } | null {
+  const trimmed = dob.trim();
+  const dmyMatch = /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(trimmed);
+  const isoMatch = /^(\d{4})-(\d{2})-(\d{2})$/.exec(trimmed);
+
+  let year: number;
+  let month: number;
+  let day: number;
+
+  if (dmyMatch) {
+    day = Number(dmyMatch[1]);
+    month = Number(dmyMatch[2]);
+    year = Number(dmyMatch[3]);
+  } else if (isoMatch) {
+    year = Number(isoMatch[1]);
+    month = Number(isoMatch[2]);
+    day = Number(isoMatch[3]);
+  } else {
+    return null;
+  }
+
+  if (year < 1900 || month < 1 || month > 12 || day < 1 || day > 31) {
+    return null;
+  }
+
+  // Validate calendar existence in UTC to avoid timezone/DST shifts.
+  const calendarCheck = new Date(Date.UTC(year, month - 1, day));
+  if (
+    calendarCheck.getUTCFullYear() !== year ||
+    calendarCheck.getUTCMonth() !== month - 1 ||
+    calendarCheck.getUTCDate() !== day
+  ) {
+    return null;
+  }
+
+  return { year, month, day };
+}
+
+function calculateAgeFromDob(
+  dob?: string | null,
+  referenceDate: Date = new Date()
+): number | null {
+  if (!dob) return null;
+  const parts = parseDobParts(dob);
+  if (!parts) return null;
+
+  const refYear = referenceDate.getFullYear();
+  const refMonth = referenceDate.getMonth() + 1;
+  const refDay = referenceDate.getDate();
+
+  let age = refYear - parts.year;
+  if (
+    refMonth < parts.month ||
+    (refMonth === parts.month && refDay < parts.day)
+  ) {
+    age -= 1;
+  }
+
+  return age >= 0 ? age : null;
+}
+
+function normalizePatientSex(
+  sex: BackendAnalysisResponse['scan']['patient_sex']
+): 'M' | 'F' | 'Other' {
+  return sex === 'M' || sex === 'F' || sex === 'Other' ? sex : 'Other';
 }
 
 function formatModelVersionLabel(
@@ -406,6 +477,9 @@ export function mapBackendResponseToRecord(
   const structuralAnomalies: StructuralAnomaly[] =
     res.structural_anomalies.map(mapStructuralAnomaly);
 
+  const normalizedDob = res.scan.patient_dob?.trim() || undefined;
+  const derivedAge = calculateAgeFromDob(normalizedDob);
+
   const scan: ScanCase = {
     id: res.scan.scan_id,
     scanCode: res.scan.scan_code,
@@ -417,9 +491,9 @@ export function mapBackendResponseToRecord(
     patient: {
       id: res.scan.patient_id,
       name: res.scan.patient_name,
-      dob: res.scan.patient_dob || '01/01/1980',
-      age: 44,
-      sex: 'Other',
+      dob: normalizedDob ?? 'Unknown',
+      age: derivedAge ?? 0,
+      sex: normalizePatientSex(res.scan.patient_sex),
       clinicalIndication: res.scan.clinical_indication,
     },
     scanDate: res.scan.scan_date,
@@ -520,7 +594,7 @@ export function toBackendAnalysisResponse(
       severity: a.severity === 'info' ? 'normal' : a.severity,
       affected_fdi: String(a.affectedFdi),
       bone_loss_mm: a.measurementMm ?? null,
-      confidence: 0.9,
+      confidence: a.confidence ?? 0.9,
       bbox_xyxy: [
         (nx / 1000) * w,
         (ny / 500) * h,
@@ -545,6 +619,7 @@ export function toBackendAnalysisResponse(
       patient_id: scan.patient.id,
       patient_name: scan.patient.name,
       patient_dob: scan.patient.dob,
+      patient_sex: scan.patient.sex,
       scan_date: scan.scanDate,
       clinician: scan.clinician,
       clinical_indication: scan.patient.clinicalIndication,
@@ -719,5 +794,5 @@ export async function downloadClinicalReportPdf(
   document.body.appendChild(a);
   a.click();
   document.body.removeChild(a);
-  URL.revokeObjectURL(url);
+  window.setTimeout(() => URL.revokeObjectURL(url), 1000);
 }

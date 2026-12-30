@@ -29,33 +29,34 @@ export function PatientsView({
   });
 
   return (
-    <div className="enterprise-data-view flex-1 overflow-y-auto p-6 max-w-6xl w-full mx-auto space-y-5">
+    <div className="enterprise-data-view flex-1 overflow-y-auto p-5 sm:p-6 max-w-6xl w-full mx-auto space-y-5 print:hidden">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="text-lg font-semibold text-[#e6f1f5]">
+          <h1 className="text-lg font-semibold text-[#e8eef4] tracking-[-0.015em]">
             Patient OPG Registry
           </h1>
-          <p className="text-xs text-[#8aa4b3]">
+          <p className="text-xs text-[#94a6b8] mt-0.5">
             Select any patient radiograph to inspect AI segmentation and clinical findings.
           </p>
         </div>
 
         <div className="relative w-full sm:w-72">
-          <Search className="h-4 w-4 text-[#6d8a9a] absolute left-3 top-1/2 -translate-y-1/2" />
+          <Search className="h-4 w-4 text-[#7f92a6] absolute left-3 top-1/2 -translate-y-1/2" />
           <input
             type="text"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Search patient, ID, or scan..."
-            className="w-full rounded-lg bg-[#13222b] border border-[#243d4c] pl-9 pr-3 py-2 text-xs text-[#e6f1f5] placeholder:text-[#6d8a9a] focus:outline-none focus:border-teal-400"
+            aria-label="Search patients"
+            className="w-full rounded-md bg-[#141e28] border border-[#233240] pl-9 pr-3 py-2 text-xs text-[#e8eef4] placeholder:text-[#6b7e92] focus:outline-none focus:border-[#22a8b0] transition-colors"
           />
         </div>
       </div>
 
-      <div className="rounded-xl border border-[#213846] bg-[#13222b] overflow-hidden">
+      <div className="rounded-lg border border-[#1c2834] bg-[#101820] overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
-            <thead className="bg-[#0f1c24] border-b border-[#213846] text-[#8aa4b3] uppercase tracking-wider text-[10px]">
+            <thead className="bg-[#0d141b] border-b border-[#1c2834] text-[#7f92a6] uppercase tracking-[0.08em] text-[10px] font-semibold">
               <tr>
                 <th className="py-3 px-4">Scan ID</th>
                 <th className="py-3 px-4">Patient</th>
@@ -66,78 +67,89 @@ export function PatientsView({
                 <th className="py-3 px-4 text-right">Action</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#1d3340]">
-              {filtered.map((record) => {
-                const { scan, analysis } = record;
-                const isCurrent = scan.id === activeScanId;
-                return (
-                  <tr
-                    key={scan.id}
-                    className={cn(
-                      'transition-colors hover:bg-[#172a35]',
-                      isCurrent && 'bg-[#152934]'
-                    )}
+            <tbody className="divide-y divide-[#1c2834]">
+              {filtered.length === 0 ? (
+                <tr>
+                  <td
+                    colSpan={7}
+                    className="py-8 px-4 text-center text-xs text-[#7f92a6]"
                   >
-                    <td className="py-3.5 px-4 font-mono font-semibold text-teal-300">
-                      {scan.scanCode}
-                    </td>
-                    <td className="py-3.5 px-4">
-                      <div className="font-semibold text-[#e6f1f5]">
-                        {scan.patient.name}
-                      </div>
-                      <div className="font-mono text-[11px] text-[#7a97a7]">
-                        {scan.patient.id}
-                      </div>
-                    </td>
-                    <td className="py-3.5 px-4 font-mono text-[#b5ccd8]">
-                      {scan.patient.dob} ({scan.patient.sex})
-                    </td>
-                    <td className="py-3.5 px-4 font-mono text-[#b5ccd8]">
-                      {scan.scanDate}
-                    </td>
-                    <td className="py-3.5 px-4 text-[#b5ccd8]">
-                      <div className="flex flex-wrap gap-1.5">
-                        <span className="rounded bg-[#0e1920] border border-[#243d4c] px-1.5 py-0.5 text-[10px]">
-                          {analysis.implants.length} Implants
-                        </span>
-                        <span className="rounded bg-[#0e1920] border border-[#243d4c] px-1.5 py-0.5 text-[10px]">
-                          {analysis.impactedTeeth.length} Impacted
-                        </span>
-                        {analysis.structuralAnomalies.length > 0 && (
-                          <span className="inline-flex items-center gap-1 rounded bg-rose-500/15 border border-rose-500/35 text-rose-300 px-1.5 py-0.5 text-[10px]">
-                            <ShieldAlert className="h-3 w-3" />
-                            {analysis.structuralAnomalies.length} Alerts
+                    No patients matched &ldquo;{query.trim()}&rdquo;.
+                  </td>
+                </tr>
+              ) : (
+                filtered.map((record) => {
+                  const { scan, analysis } = record;
+                  const isCurrent = scan.id === activeScanId;
+                  return (
+                    <tr
+                      key={scan.id}
+                      className={cn(
+                        'transition-colors hover:bg-[#1a2734]',
+                        isCurrent && 'bg-[#112a31]/55'
+                      )}
+                    >
+                      <td className="py-3.5 px-4 font-mono font-semibold tabular-nums text-[#5ecad0]">
+                        {scan.scanCode}
+                      </td>
+                      <td className="py-3.5 px-4">
+                        <div className="font-semibold text-[#e8eef4]">
+                          {scan.patient.name}
+                        </div>
+                        <div className="font-mono text-[11px] tabular-nums text-[#7f92a6]">
+                          {scan.patient.id}
+                        </div>
+                      </td>
+                      <td className="py-3.5 px-4 font-mono tabular-nums text-[#c5d1dc]">
+                        {scan.patient.dob} ({scan.patient.sex})
+                      </td>
+                      <td className="py-3.5 px-4 font-mono tabular-nums text-[#c5d1dc]">
+                        {scan.scanDate}
+                      </td>
+                      <td className="py-3.5 px-4 text-[#c5d1dc]">
+                        <div className="flex flex-wrap gap-1.5">
+                          <span className="rounded border border-[#233240] bg-[#141e28] px-1.5 py-0.5 text-[10px] font-medium tabular-nums text-[#c5d1dc]">
+                            {analysis.implants.length} Implants
                           </span>
-                        )}
-                      </div>
-                    </td>
-                    <td className="py-3.5 px-4">
-                      <span
-                        className={cn(
-                          'inline-flex rounded-full px-2 py-0.5 text-[10px] font-semibold border',
-                          analysis.overallRisk === 'High'
-                            ? 'bg-rose-500/15 text-rose-300 border-rose-500/40'
-                            : analysis.overallRisk === 'Moderate'
-                            ? 'bg-amber-500/15 text-amber-300 border-amber-500/40'
-                            : 'bg-emerald-500/15 text-emerald-300 border-emerald-500/40'
-                        )}
-                      >
-                        {analysis.overallRisk}
-                      </span>
-                    </td>
-                    <td className="py-3.5 px-4 text-right">
-                      <button
-                        type="button"
-                        onClick={() => onOpenScanInDashboard(scan.id)}
-                        className="inline-flex items-center gap-1 rounded-lg bg-teal-500/15 hover:bg-teal-500/25 border border-teal-400/40 px-2.5 py-1.5 text-xs font-medium text-teal-200 cursor-pointer"
-                      >
-                        Open Viewer
-                        <ArrowUpRight className="h-3.5 w-3.5" />
-                      </button>
-                    </td>
-                  </tr>
-                );
-              })}
+                          <span className="rounded border border-[#233240] bg-[#141e28] px-1.5 py-0.5 text-[10px] font-medium tabular-nums text-[#c5d1dc]">
+                            {analysis.impactedTeeth.length} Impacted
+                          </span>
+                          {analysis.structuralAnomalies.length > 0 && (
+                            <span className="inline-flex items-center gap-1 rounded border border-[#5c212e] bg-[#2c1218] text-[#f58a99] px-1.5 py-0.5 text-[10px] font-medium tabular-nums">
+                              <ShieldAlert className="h-3 w-3 shrink-0" />
+                              {analysis.structuralAnomalies.length} Alerts
+                            </span>
+                          )}
+                        </div>
+                      </td>
+                      <td className="py-3.5 px-4">
+                        <span
+                          className={cn(
+                            'inline-flex rounded-md px-2 py-0.5 text-[10px] font-semibold border whitespace-nowrap',
+                            analysis.overallRisk === 'High'
+                              ? 'bg-[#2c1218] text-[#f58a99] border-[#5c212e]'
+                              : analysis.overallRisk === 'Moderate'
+                              ? 'bg-[#29210d] text-[#f0c35e] border-[#594418]'
+                              : 'bg-[#0e2620] text-[#5fd4a7] border-[#1f5745]'
+                          )}
+                        >
+                          {analysis.overallRisk}
+                        </span>
+                      </td>
+                      <td className="py-3.5 px-4 text-right">
+                        <button
+                          type="button"
+                          onClick={() => onOpenScanInDashboard(scan.id)}
+                          className="inline-flex items-center gap-1 rounded-md bg-[#112a31] hover:bg-[#163841] border border-[#1f5c63] hover:border-[#2a7982] px-2.5 py-1.5 text-xs font-medium text-[#5ecad0] transition-colors cursor-pointer whitespace-nowrap"
+                        >
+                          Open Viewer
+                          <ArrowUpRight className="h-3.5 w-3.5" />
+                        </button>
+                      </td>
+                    </tr>
+                  );
+                })
+              )}
             </tbody>
           </table>
         </div>

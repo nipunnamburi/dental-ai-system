@@ -7,8 +7,8 @@
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-sans: var(--font-ibm-plex-sans), "IBM Plex Sans", system-ui, -apple-system, sans-serif;
+  --font-mono: var(--font-ibm-plex-mono), "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
   --color-ring: var(--ring);
   --color-input: var(--input);
   --color-border: var(--border);
@@ -32,25 +32,40 @@
 }
 
 :root {
-  --background: #f3f6f8;
-  --foreground: #182733;
-  --card: #ffffff;
-  --card-foreground: #182733;
-  --popover: #ffffff;
-  --popover-foreground: #182733;
-  --primary: #087f75;
-  --primary-foreground: #ffffff;
-  --secondary: #edf2f5;
-  --secondary-foreground: #263746;
-  --muted: #edf2f5;
-  --muted-foreground: #627383;
-  --accent: #e7f4f2;
-  --accent-foreground: #086c65;
-  --destructive: #ef4444;
-  --border: #dce4e9;
-  --input: #dce4e9;
-  --ring: #0f9f92;
-  --radius: 0.625rem;
+  --background: #0a0f14;
+  --foreground: #c5d1dc;
+  --card: #101820;
+  --card-foreground: #e8eef4;
+  --popover: #101820;
+  --popover-foreground: #e8eef4;
+  --primary: #0d7a7f;
+  --primary-foreground: #f0fafa;
+  --secondary: #141e28;
+  --secondary-foreground: #c5d1dc;
+  --muted: #141e28;
+  --muted-foreground: #8598ac;
+  --accent: #112a31;
+  --accent-foreground: #5ecad0;
+  --destructive: #e11d48;
+  --border: #1c2834;
+  --input: #233240;
+  --ring: #22a8b0;
+  --radius: 0.375rem;
+
+  /* Dark-theme PACS clinical workspace tokens */
+  --surface-shell: #0a0f14;
+  --surface-panel: #0d141b;
+  --surface-subtle: #101820;
+  --surface-viewer-well: #070b0f;
+  --border-subtle: #1c2834;
+  --border-default: #1c2834;
+  --ink-heading: #e8eef4;
+  --ink-body: #c5d1dc;
+  --ink-secondary: #8a9db1;
+  --ink-muted: #7f92a6;
+  --accent-soft: #112a31;
+  --accent-ink: #5ecad0;
+  --danger-ink: #f58a99;
 }
 
 @layer base {
@@ -59,9 +74,9 @@
   }
   html,
   body {
-    background-color: #f3f6f8;
-    color: #182733;
-    font-family: var(--font-geist-sans), system-ui, -apple-system, sans-serif;
+    background-color: var(--surface-shell);
+    color: var(--ink-body);
+    font-family: var(--font-ibm-plex-sans), "IBM Plex Sans", system-ui, -apple-system, sans-serif;
   }
 }
 
@@ -75,37 +90,38 @@ nextjs-portal {
   display: none;
 }
 
-/* Clinical workspace */
+/* Clinical workspace scrollbars */
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;
 }
 
 ::-webkit-scrollbar-track {
-  background: #edf2f5;
+  background: #0a0f14;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #c2cdd5;
+  background: #233240;
   border-radius: 9999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #9cabb7;
+  background: #34475a;
 }
 
+/* Enterprise dark PACS layout primitives (no attribute overrides) */
 .enterprise-shell {
-  background: #f3f6f8;
-  color: #182733;
+  background: #0a0f14;
+  color: #c5d1dc;
 }
 
 .enterprise-topbar {
   position: relative;
   z-index: 2;
-  min-height: 72px;
-  border-color: #dce4e9;
-  background: #ffffff;
-  box-shadow: 0 1px 3px rgb(19 38 53 / 5%);
+  min-height: 56px;
+  border-color: #1c2834;
+  background: #0d141b;
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.03);
 }
 
 .enterprise-dashboard {
@@ -114,23 +130,23 @@ nextjs-portal {
   flex: 1;
   flex-direction: column;
   background:
-    radial-gradient(ellipse at 50% -20%, rgb(222 238 239 / 55%), transparent 48%),
-    #f3f6f8;
+    radial-gradient(ellipse at 50% -20%, rgba(17, 65, 72, 0.14), transparent 52%),
+    #0a0f14;
 }
 
 .enterprise-context {
   flex: none;
-  padding: 18px 24px 16px;
-  border-bottom: 1px solid #e1e8ec;
-  background: rgb(255 255 255 / 82%);
+  padding: 12px 20px;
+  border-bottom: 1px solid #1c2834;
+  background: #0d141b;
 }
 
 .enterprise-context-kicker {
-  margin-bottom: 8px;
-  color: #71818d;
+  margin-bottom: 4px;
+  color: #7f92a6;
   font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 0.12em;
+  font-weight: 600;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
 }
 
@@ -142,246 +158,131 @@ nextjs-portal {
 }
 
 .enterprise-context-title {
-  color: #152632;
-  font-size: 20px;
-  font-weight: 650;
-  letter-spacing: -0.035em;
+  color: #e8eef4;
+  font-size: 18px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
   line-height: 1.2;
 }
 
 .enterprise-context-subtitle {
-  margin-top: 4px;
-  color: #667784;
+  margin-top: 2px;
+  color: #8a9db1;
   font-size: 12px;
 }
 
 .enterprise-case-identity {
   display: flex;
   align-items: center;
-  gap: 11px;
-  border: 1px solid #e1e8ec;
-  border-radius: 9px;
-  background: #ffffff;
-  padding: 8px 12px;
+  gap: 10px;
+  border: 1px solid #1c2834;
+  border-radius: 6px;
+  background: #101820;
+  padding: 6px 10px;
 }
 
 .enterprise-case-avatar {
   display: grid;
-  width: 34px;
-  height: 34px;
+  width: 30px;
+  height: 30px;
   place-items: center;
-  border-radius: 8px;
-  background: #e8f4f2;
-  color: #087f75;
+  border: 1px solid #1f5c63;
+  border-radius: 5px;
+  background: #112a31;
+  color: #5ecad0;
   font-size: 11px;
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .enterprise-case-name {
-  color: #1b2b37;
+  color: #e8eef4;
   font-size: 12px;
-  font-weight: 650;
+  font-weight: 600;
 }
 
 .enterprise-case-id {
   margin-top: 2px;
-  color: #72828e;
-  font-family: var(--font-geist-mono), monospace;
+  color: #8598ac;
+  font-family: var(--font-ibm-plex-mono), "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
   font-size: 10px;
+  font-variant-numeric: tabular-nums;
 }
 
 .enterprise-metrics {
-  display: flex;
-  gap: 8px;
-  margin-top: 14px;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1px;
+  margin-top: 10px;
+  overflow: hidden;
+  border: 1px solid #1c2834;
+  border-radius: 6px;
+  background: #1c2834;
 }
 
 .enterprise-metric {
   display: flex;
-  min-width: 128px;
+  min-width: 0;
   align-items: center;
   gap: 9px;
-  border: 1px solid #e3e9ed;
-  border-radius: 8px;
-  background: #ffffff;
-  padding: 7px 10px;
+  background: #101820;
+  padding: 7px 12px;
 }
 
 .enterprise-metric-label {
-  color: #74838e;
-  font-size: 9px;
-  font-weight: 700;
-  letter-spacing: 0.06em;
+  color: #7f92a6;
+  font-size: 9.5px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
 }
 
 .enterprise-metric-value {
   margin-top: 1px;
-  color: #1d303c;
+  color: #e8eef4;
   font-size: 13px;
-  font-weight: 700;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
   line-height: 1.1;
 }
 
 .enterprise-metric-alert .enterprise-metric-value {
-  color: #b54743;
+  color: #f58a99;
 }
 
 .enterprise-dashboard-grid {
   min-height: 0;
   flex: 1;
-  margin: 16px 20px 20px;
+  margin: 10px 12px 12px;
   overflow: hidden;
-  border: 1px solid #dce4e9;
-  border-radius: 11px;
-  background: #ffffff;
-  box-shadow: 0 8px 24px rgb(23 43 58 / 6%);
+  border: 1px solid #1c2834;
+  border-radius: 6px;
+  background: #101820;
 }
 
 .enterprise-data-view {
-  color: #233744;
-}
-
-.enterprise-data-view [class*="bg-[#"] {
-  background-color: #ffffff !important;
-}
-
-.enterprise-data-view [class*="border-[#"] {
-  border-color: #dce4e9 !important;
-}
-
-.enterprise-data-view [class*="text-[#"] {
-  color: #526673 !important;
-}
-
-.enterprise-data-view h1,
-.enterprise-data-view h2,
-.enterprise-data-view h3 {
-  color: #1d303c !important;
-}
-
-.enterprise-data-view [class*="text-teal-300"] {
-  color: #087f75 !important;
-}
-
-.enterprise-data-view [class*="text-rose-300"] {
-  color: #b42318 !important;
-}
-
-.enterprise-data-view [class*="text-amber-300"],
-.enterprise-data-view [class*="text-orange-300"] {
-  color: #a15c07 !important;
-}
-
-.enterprise-data-view [class*="text-emerald-300"] {
-  color: #067647 !important;
+  color: #c5d1dc;
 }
 
 .enterprise-patient-panel,
 .enterprise-findings-panel {
-  border-color: #e0e7eb;
-  background: #ffffff;
-}
-
-.enterprise-patient-panel [class*="bg-[#"],
-.enterprise-findings-panel [class*="bg-[#"] {
-  background-color: #f7f9fa !important;
-}
-
-.enterprise-patient-panel [class*="border-[#"],
-.enterprise-findings-panel [class*="border-[#"] {
-  border-color: #e1e8ec !important;
-}
-
-.enterprise-patient-panel [class*="text-[#"],
-.enterprise-findings-panel [class*="text-[#"] {
-  color: #455867 !important;
-}
-
-.enterprise-patient-panel [class*="text-teal-300"],
-.enterprise-findings-panel [class*="text-teal-300"] {
-  color: #087f75 !important;
-}
-
-.enterprise-patient-panel [class*="text-rose-300"],
-.enterprise-findings-panel [class*="text-rose-300"] {
-  color: #b42318 !important;
-}
-
-.enterprise-patient-panel [class*="text-amber-300"],
-.enterprise-findings-panel [class*="text-amber-300"],
-.enterprise-patient-panel [class*="text-orange-300"],
-.enterprise-findings-panel [class*="text-orange-300"] {
-  color: #a15c07 !important;
-}
-
-.enterprise-patient-panel [class*="text-emerald-300"],
-.enterprise-findings-panel [class*="text-emerald-300"] {
-  color: #067647 !important;
-}
-
-.enterprise-patient-panel h2,
-.enterprise-patient-panel h3,
-.enterprise-findings-panel h2,
-.enterprise-findings-panel h3 {
-  color: #1c303c;
-}
-
-.enterprise-patient-panel [class*="bg-[#17303c]"],
-.enterprise-patient-panel [class*="bg-[#1a3340]"],
-.enterprise-findings-panel [class*="bg-[#1a3441]"] {
-  background-color: #e7f4f1 !important;
-}
-
-.enterprise-patient-panel [class*="bg-[#17303c]"] [class*="text-teal-300"] {
-  color: #087f75 !important;
-}
-
-.enterprise-findings-panel [class*="text-[#d9eaf2]"] {
-  color: #263b48 !important;
-}
-
-.enterprise-viewer-toolbar [class*="bg-[#13222b]"],
-.enterprise-viewer-toolbar [class*="bg-[#162934]"] {
-  background-color: #f2f6f7 !important;
-}
-
-.enterprise-viewer-toolbar [class*="bg-[#18313d]"] {
-  background-color: #e7f4f1 !important;
-}
-
-.enterprise-viewer-toolbar [class*="text-teal-200"] {
-  color: #087f75 !important;
-}
-
-.enterprise-viewer-toolbar [class*="border-[#"] {
-  border-color: #dce4e9 !important;
+  border-color: #1c2834;
+  background: #0e151c;
 }
 
 .enterprise-viewer {
-  background: #e8edf0;
+  background: #070b0f;
 }
 
 .enterprise-viewer-toolbar,
 .enterprise-dashboard-footer {
-  border-color: #dce4e9;
-  background: #ffffff;
-  color: #3e5260;
-}
-
-.enterprise-viewer-toolbar [class*="text-[#8aa4b3]"],
-.enterprise-viewer-toolbar [class*="text-[#7a97a7]"],
-.enterprise-viewer-toolbar [class*="text-[#b8cdd9]"] {
-  color: #637584 !important;
-}
-
-.enterprise-dashboard-footer [class*="text-[#8aa4b3]"] {
-  color: #667784 !important;
+  border-color: #1c2834;
+  background: #0d141b;
+  color: #94a6b8;
 }
 
 @media (max-width: 1023px) {
   .enterprise-dashboard-grid {
-    margin: 12px;
+    margin: 8px;
     overflow: visible;
   }
 }
@@ -394,21 +295,20 @@ nextjs-portal {
 
 @media (max-width: 640px) {
   .enterprise-context {
-    padding: 15px 16px 13px;
+    padding: 12px 14px;
   }
 
   .enterprise-context-row {
     align-items: flex-start;
     flex-direction: column;
-    gap: 12px;
+    gap: 10px;
   }
 
   .enterprise-context-title {
-    font-size: 18px;
+    font-size: 17px;
   }
 
   .enterprise-metrics {
-    display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
@@ -434,8 +334,15 @@ nextjs-portal {
 }
 
 @media print {
+  html,
   body {
-    background: #ffffff !important;
-    color: #0f172a !important;
+    background: #ffffff;
+    color: #0f172a;
+    height: auto;
+    overflow: visible;
+  }
+
+  .enterprise-dashboard-grid {
+    overflow: visible;
   }
 }

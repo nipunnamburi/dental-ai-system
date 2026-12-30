@@ -2,6 +2,7 @@
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Download, FileCheck2, ShieldAlert } from 'lucide-react';
+import { AboutView } from '@/components/dental/AboutView';
 import {
   ClinicalReportModal,
 } from '@/components/dental/ClinicalReportModal';
@@ -10,7 +11,10 @@ import {
   OpgViewer,
   type DiagnosticTarget,
 } from '@/components/dental/OpgViewer';
-import { PatientSidebar } from '@/components/dental/PatientSidebar';
+import {
+  PatientSidebar,
+  type PatientUploadMetadata,
+} from '@/components/dental/PatientSidebar';
 import { PatientsView } from '@/components/dental/PatientsView';
 import { ReportsView } from '@/components/dental/ReportsView';
 import { SettingsView } from '@/components/dental/SettingsView';
@@ -101,24 +105,78 @@ export function DiagnosticWorkspace() {
   } | null>(null);
 
   const [reportOpen, setReportOpen] = useState(false);
+  const [uploadMetadata, setUploadMetadata] = useState<PatientUploadMetadata>(
+    {}
+  );
   const quickUploadInputRef = useRef<HTMLInputElement | null>(null);
+  const createdObjectUrlsRef = useRef<Set<string>>(new Set());
+
+  useEffect(() => {
+    const urls = createdObjectUrlsRef.current;
+    return () => {
+      for (const url of urls) {
+        URL.revokeObjectURL(url);
+      }
+      urls.clear();
+    };
+  }, []);
 
   const activeRecord = useMemo(
     () => records.find((r) => r.scan.id === activeScanId) ?? records[0],
     [records, activeScanId]
   );
 
-  // Filter teeth/implants by confidence threshold from settings
+  // Filter teeth/implants by confidence threshold and recompute conditionCounts
   const filteredAnalysis = useMemo(() => {
     const { analysis } = activeRecord;
+    const allFdiSet = new Set<string>([
+      ...analysis.teeth.map((t) => t.fdi),
+      ...analysis.implants.map((i) => i.fdi),
+    ]);
+    const teeth = analysis.teeth.filter(
+      (t) => t.confidence >= settings.confidenceThreshold
+    );
+    const implants = analysis.implants.filter(
+      (i) => i.confidence >= settings.confidenceThreshold
+    );
+    const filteredToothFdiSet = new Set<string>(teeth.map((t) => t.fdi));
+    const filteredEntityFdiSet = new Set<string>([
+      ...teeth.map((t) => t.fdi),
+      ...implants.map((i) => i.fdi),
+    ]);
+    const impactedTeeth = analysis.impactedTeeth.filter((imp) =>
+      filteredToothFdiSet.has(imp.fdi)
+    );
+    const supernumerary = analysis.supernumerary.filter(
+      (s) => s.confidence >= settings.confidenceThreshold
+    );
+    const structuralAnomalies = analysis.structuralAnomalies.filter((a) => {
+      if ((a.confidence ?? 1) < settings.confidenceThreshold) return false;
+      if (allFdiSet.has(a.affectedFdi)) {
+        return filteredEntityFdiSet.has(a.affectedFdi);
+      }
+      return true;
+    });
+    const conditionCounts: Record<ToothConditionClass, number> = {
+      normal: 0,
+      cavity_involved: 0,
+      impacted: 0,
+      filling: 0,
+    };
+    for (const t of teeth) {
+      conditionCounts[t.condition] += 1;
+    }
+    for (const imp of implants) {
+      conditionCounts[imp.condition] += 1;
+    }
     return {
       ...analysis,
-      teeth: analysis.teeth.filter(
-        (t) => t.confidence >= settings.confidenceThreshold
-      ),
-      implants: analysis.implants.filter(
-        (i) => i.confidence >= settings.confidenceThreshold
-      ),
+      teeth,
+      implants,
+      impactedTeeth,
+      supernumerary,
+      structuralAnomalies,
+      conditionCounts,
     };
   }, [activeRecord, settings.confidenceThreshold]);
 
@@ -130,12 +188,18 @@ export function DiagnosticWorkspace() {
     setFocusRequest(null);
   };
 
-  const handleUploadFile = async (file: File) => {
+  const handleUploadFile = async (
+    file: File,
+    metadata?: PatientUploadMetadata
+  ) => {
+    if (isAnalyzing) return;
     setIsAnalyzing(true);
     setAnalysisError(null);
     let objectUrl: string | null = null;
+    const effectiveMeta = metadata ?? uploadMetadata;
     try {
       objectUrl = URL.createObjectURL(file);
+      createdObjectUrlsRef.current.add(objectUrl);
       const dims = await readImageDimensions(objectUrl);
       const newRecord = await analyzeRadiograph({
         file,
@@ -144,16 +208,23 @@ export function DiagnosticWorkspace() {
         imageWidth: dims.width,
         imageHeight: dims.height,
         clinician: settings.clinicianName,
+        patientId: effectiveMeta.patientId?.trim() || undefined,
+        patientName: effectiveMeta.patientName?.trim() || undefined,
+        patientDob: effectiveMeta.patientDob?.trim() || undefined,
+        clinicalIndication:
+          effectiveMeta.clinicalIndication?.trim() || undefined,
       });
       setRecords((prev) => [newRecord, ...prev]);
       setActiveScanId(newRecord.scan.id);
       setActiveTarget(null);
       setConditionFilter(null);
+      setUploadMetadata({});
       setActiveTab('dashboard');
       void refreshBackendHealth();
     } catch (err) {
       if (objectUrl) {
         URL.revokeObjectURL(objectUrl);
+        createdObjectUrlsRef.current.delete(objectUrl);
       }
       const message =
         err instanceof Error
@@ -193,6 +264,7 @@ export function DiagnosticWorkspace() {
         ref={quickUploadInputRef}
         type="file"
         accept=".jpg,.jpeg,.png,image/jpeg,image/png"
+        disabled={isAnalyzing}
         className="hidden"
         onChange={(e) => {
           const file = e.target.files?.[0];
@@ -203,9 +275,9 @@ export function DiagnosticWorkspace() {
 
       {activeTab === 'dashboard' && (
         <div className="enterprise-dashboard">
-          <section className="enterprise-context">
+          <section className="enterprise-context print:hidden">
             <p className="enterprise-context-kicker">
-              Clinical workspace <span className="mx-1.5 text-[#b8c5cc]">/</span>
+              Clinical workspace <span className="mx-1.5 text-[#34475a]">/</span>
               Imaging review
             </p>
             <div className="enterprise-context-row">
@@ -234,12 +306,12 @@ export function DiagnosticWorkspace() {
                 </div>
                 <span
                   className={cn(
-                    'ml-2 inline-flex items-center rounded-full border px-2.5 py-1 text-[10px] font-semibold',
+                    'ml-2 inline-flex items-center rounded-md border px-2 py-0.5 text-[10px] font-semibold tracking-[0.04em] uppercase whitespace-nowrap',
                     filteredAnalysis.overallRisk === 'High'
-                      ? 'border-rose-200 bg-rose-50 text-rose-700'
+                      ? 'border-[#5c212e] bg-[#2c1218] text-[#f58a99]'
                       : filteredAnalysis.overallRisk === 'Moderate'
-                      ? 'border-amber-200 bg-amber-50 text-amber-700'
-                      : 'border-emerald-200 bg-emerald-50 text-emerald-700'
+                      ? 'border-[#594418] bg-[#29210d] text-[#f0c35e]'
+                      : 'border-[#1f5745] bg-[#0e2620] text-[#5fd4a7]'
                   )}
                 >
                   {filteredAnalysis.overallRisk} risk
@@ -250,7 +322,7 @@ export function DiagnosticWorkspace() {
               <div className="enterprise-metric">
                 <div>
                   <p className="enterprise-metric-label">Scan reference</p>
-                  <p className="enterprise-metric-value font-mono">
+                  <p className="enterprise-metric-value font-mono tabular-nums">
                     {activeRecord.scan.scanCode}
                   </p>
                 </div>
@@ -258,7 +330,7 @@ export function DiagnosticWorkspace() {
               <div className="enterprise-metric">
                 <div>
                   <p className="enterprise-metric-label">Teeth segmented</p>
-                  <p className="enterprise-metric-value">
+                  <p className="enterprise-metric-value tabular-nums">
                     {filteredAnalysis.teeth.length}
                   </p>
                 </div>
@@ -266,7 +338,7 @@ export function DiagnosticWorkspace() {
               <div className="enterprise-metric">
                 <div>
                   <p className="enterprise-metric-label">Implants</p>
-                  <p className="enterprise-metric-value">
+                  <p className="enterprise-metric-value tabular-nums">
                     {filteredAnalysis.implants.length}
                   </p>
                 </div>
@@ -274,7 +346,7 @@ export function DiagnosticWorkspace() {
               <div className="enterprise-metric enterprise-metric-alert">
                 <div>
                   <p className="enterprise-metric-label">Structural alerts</p>
-                  <p className="enterprise-metric-value">
+                  <p className="enterprise-metric-value tabular-nums">
                     {filteredAnalysis.structuralAnomalies.length}
                   </p>
                 </div>
@@ -282,12 +354,16 @@ export function DiagnosticWorkspace() {
             </div>
           </section>
 
-        <main className="enterprise-dashboard-grid flex flex-1 min-h-0 flex-col overflow-hidden lg:flex-row">
+        <main className="enterprise-dashboard-grid flex flex-1 min-h-0 flex-col overflow-hidden lg:flex-row print:hidden">
           <PatientSidebar
             records={records}
             activeScanId={activeRecord.scan.id}
             onSelectScan={handleSelectScan}
             onUploadFile={handleUploadFile}
+            uploadMetadata={uploadMetadata}
+            onUploadMetadataChange={(patch) =>
+              setUploadMetadata((prev) => ({ ...prev, ...patch }))
+            }
             isAnalyzing={isAnalyzing}
             analysisError={analysisError}
           />
@@ -309,25 +385,26 @@ export function DiagnosticWorkspace() {
               onToggleFdi={() => setShowFdi((v) => !v)}
               onQuickUploadClick={() => quickUploadInputRef.current?.click()}
               focusRequest={focusRequest}
+              isAnalyzing={isAnalyzing}
             />
 
             {/* Bottom Action Bar */}
-            <footer className="enterprise-dashboard-footer h-14 shrink-0 border-t px-4 flex items-center justify-between gap-3 print:hidden">
-              <div className="hidden sm:flex items-center gap-3 text-xs text-[#8aa4b3] min-w-0">
-                <span className="inline-flex items-center gap-1.5 font-mono text-teal-300">
+            <footer className="enterprise-dashboard-footer min-h-14 shrink-0 border-t px-3 lg:px-4 py-2 flex items-center justify-between gap-2 print:hidden">
+              <div className="hidden sm:flex items-center gap-2 text-xs text-[#94a6b8] min-w-0 whitespace-nowrap">
+                <span className="inline-flex items-center gap-1.5 font-mono font-semibold tabular-nums text-[#5ecad0] shrink-0 whitespace-nowrap">
                   <FileCheck2 className="h-4 w-4 shrink-0" />
                   {activeRecord.scan.scanCode}
                 </span>
-                <span className="text-[#355363]">•</span>
-                <span className="truncate">
+                <span className="text-[#2d3f50] shrink-0">•</span>
+                <span className="truncate min-w-0 tabular-nums">
                   {filteredAnalysis.teeth.length} teeth segmented •{' '}
                   {filteredAnalysis.implants.length} implants
                 </span>
                 {filteredAnalysis.structuralAnomalies.length > 0 && (
                   <>
-                    <span className="text-[#355363]">•</span>
-                    <span className="inline-flex items-center gap-1 text-rose-300 font-medium">
-                      <ShieldAlert className="h-3.5 w-3.5" />
+                    <span className="text-[#2d3f50] shrink-0">•</span>
+                    <span className="inline-flex items-center gap-1 text-[#f58a99] font-medium tabular-nums shrink-0 whitespace-nowrap">
+                      <ShieldAlert className="h-3.5 w-3.5 shrink-0" />
                       {filteredAnalysis.structuralAnomalies.length} structural
                       alerts
                     </span>
@@ -335,15 +412,15 @@ export function DiagnosticWorkspace() {
                 )}
               </div>
 
-              <div className="flex items-center gap-2 mx-auto sm:mx-0">
+              <div className="flex items-center gap-2 mx-auto sm:mx-0 shrink-0">
                 <button
                   type="button"
                   onClick={() => setReportOpen(true)}
-                  className="inline-flex items-center gap-2 rounded-lg bg-teal-500 hover:bg-teal-400 text-[#051a18] font-semibold text-xs px-4 py-2 shadow-[0_2px_14px_rgba(20,184,166,0.3)] transition-colors cursor-pointer"
+                  className="inline-flex items-center gap-1.5 rounded-md bg-[#0d7a7f] hover:bg-[#119197] text-[#f0fafa] font-semibold text-xs px-3 lg:px-4 py-2 transition-colors cursor-pointer whitespace-nowrap shrink-0"
                 >
-                  <Download className="h-4 w-4" />
+                  <Download className="h-4 w-4 shrink-0" />
                   <span>Download Clinical Report</span>
-                  <span className="rounded bg-[#062925]/25 px-1.5 py-0.5 text-[10px] font-mono">
+                  <span className="rounded bg-black/20 px-1.5 py-0.5 text-[10px] font-mono text-[#f0fafa] whitespace-nowrap shrink-0">
                     PDF / MD
                   </span>
                 </button>
@@ -393,6 +470,14 @@ export function DiagnosticWorkspace() {
           backendHealth={backendHealth}
           onRefreshHealth={() => void refreshBackendHealth()}
           onUpdateSettings={(patch) => {
+            if (
+              patch.confidenceThreshold !== undefined &&
+              patch.confidenceThreshold !== settings.confidenceThreshold
+            ) {
+              setActiveTarget(null);
+              setHoveredTarget(null);
+              setFocusRequest(null);
+            }
             setSettings((prev) => {
               const next = { ...prev, ...patch };
               if (patch.showFdiByDefault !== undefined) {
@@ -404,6 +489,13 @@ export function DiagnosticWorkspace() {
               return next;
             });
           }}
+        />
+      )}
+
+      {activeTab === 'about' && (
+        <AboutView
+          backendState={backendState}
+          backendHealth={backendHealth}
         />
       )}
 

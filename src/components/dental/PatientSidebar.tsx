@@ -3,6 +3,8 @@
 import React, { useRef, useState } from 'react';
 import {
   Calendar,
+  ChevronDown,
+  ChevronUp,
   FileImage,
   Loader2,
   Sparkles,
@@ -12,11 +14,20 @@ import {
 import type { AnalyzedScanRecord } from '@/types/radiograph';
 import { cn } from '@/lib/utils';
 
+export interface PatientUploadMetadata {
+  patientName?: string;
+  patientId?: string;
+  patientDob?: string;
+  clinicalIndication?: string;
+}
+
 interface PatientSidebarProps {
   records: AnalyzedScanRecord[];
   activeScanId: string;
   onSelectScan: (scanId: string) => void;
-  onUploadFile: (file: File) => Promise<void>;
+  onUploadFile: (file: File, metadata?: PatientUploadMetadata) => Promise<void>;
+  uploadMetadata?: PatientUploadMetadata;
+  onUploadMetadataChange?: (patch: Partial<PatientUploadMetadata>) => void;
   isAnalyzing: boolean;
   analysisError?: string | null;
 }
@@ -26,12 +37,22 @@ export function PatientSidebar({
   activeScanId,
   onSelectScan,
   onUploadFile,
+  uploadMetadata = {},
+  onUploadMetadataChange,
   isAnalyzing,
   analysisError,
 }: PatientSidebarProps) {
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const [isDragging, setIsDragging] = useState(false);
   const [uploadError, setUploadError] = useState<string | null>(null);
+  const [showMetadata, setShowMetadata] = useState(false);
+
+  const hasMetadata = Boolean(
+    uploadMetadata.patientName?.trim() ||
+      uploadMetadata.patientId?.trim() ||
+      uploadMetadata.patientDob?.trim() ||
+      uploadMetadata.clinicalIndication?.trim()
+  );
 
   const activeRecord =
     records.find((r) => r.scan.id === activeScanId) ?? records[0];
@@ -50,7 +71,7 @@ export function PatientSidebar({
       return;
     }
     setUploadError(null);
-    await onUploadFile(file);
+    await onUploadFile(file, uploadMetadata);
   };
 
   const handleDrop = async (e: React.DragEvent<HTMLDivElement>) => {
@@ -61,22 +82,22 @@ export function PatientSidebar({
   };
 
   return (
-    <aside className="enterprise-patient-panel w-full lg:w-[270px] xl:w-[290px] shrink-0 border-b lg:border-b-0 lg:border-r flex flex-col overflow-hidden print:hidden">
-      <div className="p-4 flex flex-col gap-4 flex-1 overflow-y-auto">
+    <aside className="enterprise-patient-panel w-full lg:w-[270px] xl:w-[290px] shrink-0 border-b lg:border-b-0 lg:border-r border-[#1c2834] bg-[#0e151c] flex flex-col overflow-hidden print:hidden">
+      <div className="p-3 flex flex-col gap-3 flex-1 overflow-y-auto">
         {/* Patient Case Details */}
-        <section className="rounded-lg border border-[#26323d] bg-[#111922] p-3.5">
-          <div className="flex items-center justify-between mb-2.5">
-            <h2 className="text-[11px] font-semibold uppercase tracking-wider text-teal-300/90">
+        <section className="rounded-lg border border-[#1c2834] bg-[#101820] p-3">
+          <div className="flex items-center justify-between mb-1.5">
+            <h2 className="text-[11px] font-semibold uppercase tracking-[0.07em] text-[#5ecad0]">
               Patient Case
             </h2>
             <span
               className={cn(
                 'inline-flex items-center rounded-full px-2 py-0.5 text-[10px] font-semibold border',
                 analysis.overallRisk === 'High'
-                  ? 'bg-rose-500/15 text-rose-300 border-rose-500/40'
+                  ? 'bg-[#2c1218] text-[#f58a99] border-[#5c212e]'
                   : analysis.overallRisk === 'Moderate'
-                  ? 'bg-amber-500/15 text-amber-300 border-amber-500/40'
-                  : 'bg-emerald-500/15 text-emerald-300 border-emerald-500/40'
+                  ? 'bg-[#29210d] text-[#f0c35e] border-[#594418]'
+                  : 'bg-[#0e2620] text-[#5fd4a7] border-[#1f5745]'
               )}
             >
               {analysis.overallRisk} Risk
@@ -84,27 +105,27 @@ export function PatientSidebar({
           </div>
 
           <div className="space-y-1.5 text-xs">
-            <div className="flex items-center gap-2 text-[#e6f1f5] font-semibold text-sm">
-              <UserCheck className="h-4 w-4 text-teal-400 shrink-0" />
+            <div className="flex items-center gap-2 text-[#e8eef4] font-semibold text-sm">
+              <UserCheck className="h-4 w-4 text-[#5ecad0] shrink-0" />
               <span className="truncate">{scan.patient.name}</span>
             </div>
-            <div className="grid grid-cols-2 gap-x-2 gap-y-1 pt-1 text-[11px] text-[#9ab3c2]">
+            <div className="grid grid-cols-2 gap-x-2 gap-y-1 pt-1 text-[11px] text-[#94a6b8]">
               <div>
-                <span className="text-[#6d8a9a]">DOB:</span>{' '}
-                <span className="text-[#d3e4ed] font-mono">{scan.patient.dob}</span>
+                <span className="text-[#7f92a6]">DOB:</span>{' '}
+                <span className="text-[#c5d1dc] font-mono tabular-nums">{scan.patient.dob}</span>
               </div>
               <div>
-                <span className="text-[#6d8a9a]">ID:</span>{' '}
-                <span className="text-[#d3e4ed] font-mono">{scan.patient.id}</span>
+                <span className="text-[#7f92a6]">ID:</span>{' '}
+                <span className="text-[#c5d1dc] font-mono tabular-nums">{scan.patient.id}</span>
               </div>
               <div className="col-span-2 flex items-center gap-1.5">
-                <Calendar className="h-3 w-3 text-[#6d8a9a]" />
-                <span className="text-[#6d8a9a]">Scan Date:</span>
-                <span className="text-[#d3e4ed] font-mono">{scan.scanDate}</span>
+                <Calendar className="h-3 w-3 text-[#7f92a6]" />
+                <span className="text-[#7f92a6]">Scan Date:</span>
+                <span className="text-[#c5d1dc] font-mono tabular-nums">{scan.scanDate}</span>
               </div>
             </div>
-            <div className="pt-2 mt-1 border-t border-[#1e3340] text-[11px] text-[#8aa4b3] leading-relaxed">
-              <span className="text-[#6d8a9a] font-medium">Indication: </span>
+            <div className="pt-2 mt-1 border-t border-[#1c2834] text-[11px] text-[#94a6b8] leading-relaxed">
+              <span className="text-[#c5d1dc] font-medium">Indication: </span>
               {scan.patient.clinicalIndication}
             </div>
           </div>
@@ -113,10 +134,10 @@ export function PatientSidebar({
         {/* Recent Scans Switcher */}
         <section className="flex flex-col gap-2">
           <div className="flex items-center justify-between">
-            <h3 className="text-xs font-semibold text-[#c5dbe6] tracking-wide">
+            <h3 className="text-xs font-semibold text-[#e8eef4] tracking-[0.04em]">
               Recent Scans
             </h3>
-            <span className="text-[11px] font-mono text-[#7391a1]">
+            <span className="text-[11px] font-mono tabular-nums text-[#7f92a6]">
               {records.length} cases
             </span>
           </div>
@@ -134,35 +155,35 @@ export function PatientSidebar({
                   type="button"
                   onClick={() => onSelectScan(record.scan.id)}
                   className={cn(
-                    'w-full text-left rounded-lg px-3 py-2.5 border transition-all cursor-pointer group',
+                    'w-full text-left rounded-md px-2.5 py-2 border transition-all cursor-pointer group',
                     isSelected
-                      ? 'bg-[#17303c] border-teal-400/60 shadow-[0_0_0_1px_rgba(45,212,191,0.2)]'
-                      : 'bg-[#13222b]/70 border-[#213846] hover:bg-[#162934] hover:border-[#2d4c5e]'
+                      ? 'bg-[#112a31] border-[#1f5c63]'
+                      : 'bg-[#101820] border-[#1c2834] hover:bg-[#1a2734] hover:border-[#2d3f50]'
                   )}
                 >
                   <div className="flex items-center justify-between gap-2">
                     <span
                       className={cn(
-                        'font-mono text-xs font-semibold tracking-tight',
-                        isSelected ? 'text-teal-300' : 'text-[#d8e8f0]'
+                        'font-mono tabular-nums text-xs font-semibold tracking-tight',
+                        isSelected ? 'text-[#5ecad0]' : 'text-[#e8eef4]'
                       )}
                     >
                       {record.scan.scanCode}
                     </span>
                     <div className="flex items-center gap-1.5">
                       {record.scan.isUploaded && (
-                        <span className="rounded bg-teal-500/20 px-1.5 py-0.5 text-[9px] font-semibold uppercase text-teal-300">
+                        <span className="rounded border border-[#1f5c63] bg-[#112a31] px-1.5 py-0.5 text-[9px] font-semibold uppercase text-[#5ecad0]">
                           New
                         </span>
                       )}
                       {criticalCount > 0 && (
-                        <span className="inline-flex h-2 w-2 rounded-full bg-rose-400" />
+                        <span className="inline-flex h-2 w-2 rounded-full bg-[#f43f5e]" />
                       )}
                     </div>
                   </div>
-                  <div className="mt-1 flex items-center justify-between text-[11px] text-[#8aa4b3]">
+                  <div className="mt-1 flex items-center justify-between text-[11px] text-[#94a6b8]">
                     <span className="truncate">{record.scan.patient.name}</span>
-                    <span className="font-mono text-[10px] text-[#6d8a9a] shrink-0">
+                    <span className="font-mono tabular-nums text-[10px] text-[#7f92a6] shrink-0">
                       {record.scan.scanDate}
                     </span>
                   </div>
@@ -173,7 +194,115 @@ export function PatientSidebar({
         </section>
 
         {/* Upload New Scan Dropzone */}
-        <section className="mt-auto pt-2">
+        <section className="mt-auto pt-1 space-y-1.5">
+          {onUploadMetadataChange && (
+            <div className="rounded-lg border border-[#1c2834] bg-[#101820]">
+              <button
+                type="button"
+                aria-expanded={showMetadata}
+                onClick={() => setShowMetadata((open) => !open)}
+                className="w-full flex items-center justify-between px-3 py-1.5 text-[11px] font-medium text-[#c5d1dc] hover:text-[#5ecad0] transition-colors cursor-pointer"
+              >
+                <span className="flex items-center gap-1.5">
+                  Patient metadata
+                  <span className="text-[#7f92a6] font-normal">(optional)</span>
+                  {hasMetadata && (
+                    <span
+                      className="h-1.5 w-1.5 rounded-full bg-[#5ecad0]"
+                      aria-hidden="true"
+                    />
+                  )}
+                </span>
+                {showMetadata ? (
+                  <ChevronUp className="h-3.5 w-3.5 text-[#7f92a6]" />
+                ) : (
+                  <ChevronDown className="h-3.5 w-3.5 text-[#7f92a6]" />
+                )}
+              </button>
+
+              {showMetadata && (
+                <div className="px-3 pb-3 pt-1 space-y-2 border-t border-[#1c2834]">
+                  <div>
+                    <label
+                      htmlFor="upload-patient-name"
+                      className="block text-[10px] font-medium text-[#94a6b8] mb-0.5"
+                    >
+                      Patient name
+                    </label>
+                    <input
+                      id="upload-patient-name"
+                      type="text"
+                      value={uploadMetadata.patientName ?? ''}
+                      onChange={(e) =>
+                        onUploadMetadataChange({ patientName: e.target.value })
+                      }
+                      placeholder="e.g., Jane Doe"
+                      className="w-full rounded-md bg-[#141e28] border border-[#233240] px-2 py-1.5 text-[11px] text-[#e8eef4] placeholder:text-[#6b7e92] focus:outline-none focus:border-[#22a8b0]"
+                    />
+                  </div>
+                  <div className="grid grid-cols-2 gap-1.5">
+                    <div>
+                      <label
+                        htmlFor="upload-patient-id"
+                        className="block text-[10px] font-medium text-[#94a6b8] mb-0.5"
+                      >
+                        Patient ID
+                      </label>
+                      <input
+                        id="upload-patient-id"
+                        type="text"
+                        value={uploadMetadata.patientId ?? ''}
+                        onChange={(e) =>
+                          onUploadMetadataChange({ patientId: e.target.value })
+                        }
+                        placeholder="PM10420"
+                        className="w-full rounded-md bg-[#141e28] border border-[#233240] px-2 py-1.5 text-[11px] font-mono tabular-nums text-[#e8eef4] placeholder:text-[#6b7e92] focus:outline-none focus:border-[#22a8b0]"
+                      />
+                    </div>
+                    <div>
+                      <label
+                        htmlFor="upload-patient-dob"
+                        className="block text-[10px] font-medium text-[#94a6b8] mb-0.5"
+                      >
+                        DOB
+                      </label>
+                      <input
+                        id="upload-patient-dob"
+                        type="text"
+                        value={uploadMetadata.patientDob ?? ''}
+                        onChange={(e) =>
+                          onUploadMetadataChange({ patientDob: e.target.value })
+                        }
+                        placeholder="DD/MM/YYYY"
+                        className="w-full rounded-md bg-[#141e28] border border-[#233240] px-2 py-1.5 text-[11px] font-mono tabular-nums text-[#e8eef4] placeholder:text-[#6b7e92] focus:outline-none focus:border-[#22a8b0]"
+                      />
+                    </div>
+                  </div>
+                  <div>
+                    <label
+                      htmlFor="upload-clinical-indication"
+                      className="block text-[10px] font-medium text-[#94a6b8] mb-0.5"
+                    >
+                      Clinical indication
+                    </label>
+                    <input
+                      id="upload-clinical-indication"
+                      type="text"
+                      value={uploadMetadata.clinicalIndication ?? ''}
+                      onChange={(e) =>
+                        onUploadMetadataChange({
+                          clinicalIndication: e.target.value,
+                        })
+                      }
+                      placeholder="e.g., Implant follow-up"
+                      className="w-full rounded-md bg-[#141e28] border border-[#233240] px-2 py-1.5 text-[11px] text-[#e8eef4] placeholder:text-[#6b7e92] focus:outline-none focus:border-[#22a8b0]"
+                    />
+                  </div>
+                </div>
+              )}
+            </div>
+          )}
+
           <input
             ref={fileInputRef}
             type="file"
@@ -196,6 +325,7 @@ export function PatientSidebar({
             onClick={() => !isAnalyzing && fileInputRef.current?.click()}
             role="button"
             tabIndex={0}
+            aria-label="Drop or select an OPG radiograph file"
             onKeyDown={(e) => {
               if ((e.key === 'Enter' || e.key === ' ') && !isAnalyzing) {
                 e.preventDefault();
@@ -203,26 +333,26 @@ export function PatientSidebar({
               }
             }}
             className={cn(
-              'rounded-xl border-2 border-dashed p-3.5 text-center transition-all cursor-pointer select-none',
+              'rounded-lg border border-dashed p-2.5 text-center transition-all cursor-pointer select-none',
               isDragging
-                ? 'border-teal-400 bg-teal-500/10'
-                : 'border-[#274353] bg-[#0e1920]/70 hover:border-teal-500/60 hover:bg-[#13232d]',
+                ? 'border-[#22a8b0] bg-[#112a31]'
+                : 'border-[#233240] bg-[#101820] hover:border-[#1f5c63] hover:bg-[#112a31]/50',
               isAnalyzing && 'opacity-75 pointer-events-none'
             )}
           >
-            <div className="mx-auto mb-2 flex h-9 w-9 items-center justify-center rounded-lg bg-teal-500/15 text-teal-300">
+            <div className="mx-auto mb-1.5 flex h-8 w-8 items-center justify-center rounded-md border border-[#1f5c63] bg-[#112a31] text-[#5ecad0]">
               {isAnalyzing ? (
                 <Loader2 className="h-4 w-4 animate-spin" />
               ) : (
                 <FileImage className="h-4 w-4" />
               )}
             </div>
-            <p className="text-xs font-medium text-[#d5e6ef]">
+            <p className="text-xs font-medium text-[#e8eef4]">
               {isAnalyzing
                 ? 'Running AI Segmentation...'
                 : 'Drop OPG Radiograph'}
             </p>
-            <p className="mt-0.5 text-[10px] text-[#7a97a7]">
+            <p className="mt-0.5 text-[10px] text-[#7f92a6]">
               Supports .JPG / .PNG panoramic X-rays
             </p>
           </div>
@@ -231,7 +361,7 @@ export function PatientSidebar({
             type="button"
             disabled={isAnalyzing}
             onClick={() => fileInputRef.current?.click()}
-            className="mt-2.5 w-full inline-flex items-center justify-center gap-2 rounded-lg bg-teal-500 hover:bg-teal-400 disabled:opacity-60 text-[#051a18] font-semibold text-xs py-2.5 px-3 shadow-[0_2px_12px_rgba(20,184,166,0.28)] transition-colors cursor-pointer"
+            className="w-full inline-flex items-center justify-center gap-2 rounded-md bg-[#0d7a7f] hover:bg-[#119197] disabled:opacity-60 disabled:cursor-not-allowed text-[#f0fafa] font-semibold text-xs py-2 px-3 shadow-sm transition-colors cursor-pointer"
           >
             {isAnalyzing ? (
               <>
@@ -247,14 +377,14 @@ export function PatientSidebar({
           </button>
 
           {(uploadError || analysisError) && (
-            <p className="mt-2 rounded-lg border border-rose-500/40 bg-rose-500/10 px-2.5 py-1.5 text-[11px] text-rose-300 text-center">
+            <p className="rounded-md border border-[#5c212e] bg-[#2c1218] px-2.5 py-1.5 text-[11px] text-[#f58a99] text-center">
               {uploadError || analysisError}
             </p>
           )}
 
-          <div className="mt-3 flex items-center justify-center gap-1.5 text-[10px] text-[#6d8a9a]">
-            <Sparkles className="h-3 w-3 text-teal-400/80" />
-            <span>{analysis.modelVersion}</span>
+          <div className="pt-0.5 flex items-center justify-center gap-1.5 text-[10px] text-[#7f92a6]">
+            <Sparkles className="h-3 w-3 text-[#5ecad0] shrink-0" />
+            <span className="truncate">{analysis.modelVersion}</span>
           </div>
         </section>
       </div>

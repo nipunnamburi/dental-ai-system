@@ -39,27 +39,27 @@ export function FindingsSidebar({
   const highlightFdi = hoveredTarget?.fdi ?? activeTarget?.fdi ?? null;
 
   return (
-    <aside className="enterprise-findings-panel w-full lg:w-[320px] xl:w-[345px] shrink-0 border-t lg:border-t-0 lg:border-l flex flex-col overflow-hidden print:hidden">
-      <div className="px-4 py-3 border-b border-[#1d3340] flex items-center justify-between">
-        <h2 className="text-xs font-semibold uppercase tracking-wider text-[#d5e6ef]">
+    <aside className="enterprise-findings-panel w-full lg:w-[320px] xl:w-[345px] shrink-0 border-t lg:border-t-0 lg:border-l border-[#1c2834] bg-[#0e151c] flex flex-col overflow-hidden print:hidden">
+      <div className="min-h-12 px-4 py-2.5 border-b border-[#1c2834] bg-[#0d141b] flex items-center justify-between">
+        <h2 className="text-xs font-semibold uppercase tracking-[0.07em] text-[#e8eef4]">
           Diagnostic Findings
         </h2>
-        <span className="font-mono text-[10px] text-teal-300 bg-teal-500/10 border border-teal-500/30 rounded px-1.5 py-0.5">
+        <span className="font-mono tabular-nums text-[10px] text-[#5ecad0] bg-[#112a31] border border-[#1f5c63] rounded px-1.5 py-0.5">
           {analysis.inferenceTimeMs}ms
         </span>
       </div>
 
-      <div className="p-4 flex-1 overflow-y-auto space-y-3.5">
+      <div className="p-3.5 flex-1 overflow-y-auto space-y-3">
         {/* Missing Teeth Card */}
-        <section className="rounded-xl border border-[#213846] bg-[#13222b] p-3">
+        <section className="rounded-lg border border-[#1c2834] bg-[#101820] p-3">
           <div className="flex items-center justify-between mb-2">
-            <h3 className="text-xs font-semibold text-[#d9eaf2]">Missing Teeth</h3>
-            <span className="text-[11px] font-mono text-[#7a97a7]">
+            <h3 className="text-xs font-semibold text-[#e8eef4]">Missing Teeth</h3>
+            <span className="text-[11px] font-mono tabular-nums text-[#7f92a6]">
               {analysis.missingTeeth.length} detected
             </span>
           </div>
           {analysis.missingTeeth.length === 0 ? (
-            <p className="text-xs text-[#6e8b9b]">No missing teeth detected</p>
+            <p className="text-xs text-[#7f92a6]">No missing teeth detected</p>
           ) : (
             <div className="flex flex-wrap gap-1.5">
               {analysis.missingTeeth.map((item) => {
@@ -82,13 +82,13 @@ export function FindingsSidebar({
                     onMouseLeave={() => onHoverFinding(null)}
                     onClick={() => onFocusFinding(targetObj)}
                     className={cn(
-                      'inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-mono font-semibold border transition-all cursor-pointer',
+                      'inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-mono tabular-nums font-semibold border transition-all cursor-pointer',
                       isActive
-                        ? 'bg-rose-500/30 border-rose-300 text-white shadow-[0_0_10px_rgba(244,63,94,0.35)]'
-                        : 'bg-rose-500/12 border-rose-500/35 text-rose-300 hover:bg-rose-500/20'
+                        ? 'bg-[#3d1720] border-[#f43f5e] text-[#ffd4da]'
+                        : 'bg-[#2c1218] border-[#5c212e] text-[#f58a99] hover:bg-[#38161e]'
                     )}
                   >
-                    <span className="h-2 w-2 rounded-full bg-rose-400" />
+                    <span className="h-2 w-2 rounded-full bg-[#f43f5e]" />
                     #{item.fdi}
                   </button>
                 );
@@ -98,15 +98,15 @@ export function FindingsSidebar({
         </section>
 
         {/* Impacted Teeth Card */}
-        <section className="rounded-xl border border-[#213846] bg-[#13222b] p-3">
+        <section className="rounded-lg border border-[#1c2834] bg-[#101820] p-3">
           <div className="flex items-center justify-between mb-2">
-            <h3 className="text-xs font-semibold text-[#d9eaf2]">Impacted Teeth</h3>
-            <span className="text-[11px] font-mono text-[#7a97a7]">
+            <h3 className="text-xs font-semibold text-[#e8eef4]">Impacted Teeth</h3>
+            <span className="text-[11px] font-mono tabular-nums text-[#7f92a6]">
               {analysis.impactedTeeth.length} detected
             </span>
           </div>
           {analysis.impactedTeeth.length === 0 ? (
-            <p className="text-xs text-[#6e8b9b]">No impacted teeth detected</p>
+            <p className="text-xs text-[#7f92a6]">No impacted teeth detected</p>
           ) : (
             <div className="space-y-1.5">
               {analysis.impactedTeeth.map((item) => {
@@ -131,14 +131,14 @@ export function FindingsSidebar({
                     onMouseLeave={() => onHoverFinding(null)}
                     onClick={() => onFocusFinding(targetObj)}
                     className={cn(
-                      'w-full flex items-center justify-between rounded-lg px-2.5 py-1.5 text-left border transition-all cursor-pointer',
+                      'w-full flex items-center justify-between rounded-md px-2.5 py-1.5 text-left border transition-all cursor-pointer',
                       isActive
-                        ? 'bg-orange-500/25 border-orange-300 text-white'
-                        : 'bg-[#0e1920] border-[#213846] hover:border-orange-400/50 text-[#d5e6ef]'
+                        ? 'bg-[#362011] border-[#f97316] text-[#ffdcc2]'
+                        : 'bg-[#141e28] border-[#233240] hover:border-[#5e3418] hover:bg-[#1a2734] text-[#c5d1dc]'
                     )}
                   >
                     <div className="flex items-center gap-2">
-                      <span className="inline-flex h-5 min-w-7 items-center justify-center rounded bg-orange-500/20 px-1.5 font-mono text-[11px] font-bold text-orange-300 border border-orange-500/40">
+                      <span className="inline-flex h-5 min-w-7 items-center justify-center rounded bg-[#2b1a0f] px-1.5 font-mono tabular-nums text-[11px] font-bold text-[#f59f5c] border border-[#5e3418]">
                         #{item.fdi}
                       </span>
                       <span className="text-xs font-medium">
@@ -147,10 +147,10 @@ export function FindingsSidebar({
                     </div>
                     <span
                       className={cn(
-                        'text-[10px] font-semibold uppercase',
+                        'text-[10px] font-semibold uppercase tracking-[0.04em]',
                         item.severity === 'critical'
-                          ? 'text-rose-400'
-                          : 'text-orange-300'
+                          ? 'text-[#f58a99]'
+                          : 'text-[#f59f5c]'
                       )}
                     >
                       {item.severity}
@@ -163,15 +163,15 @@ export function FindingsSidebar({
         </section>
 
         {/* Supernumerary Findings Card */}
-        <section className="rounded-xl border border-[#213846] bg-[#13222b] p-3">
+        <section className="rounded-lg border border-[#1c2834] bg-[#101820] p-3">
           <div className="flex items-center justify-between mb-2">
-            <h3 className="text-xs font-semibold text-[#d9eaf2]">Supernumerary</h3>
-            <span className="text-[11px] font-mono text-[#7a97a7]">
+            <h3 className="text-xs font-semibold text-[#e8eef4]">Supernumerary</h3>
+            <span className="text-[11px] font-mono tabular-nums text-[#7f92a6]">
               {analysis.supernumerary.length} detected
             </span>
           </div>
           {analysis.supernumerary.length === 0 ? (
-            <p className="text-xs text-[#6e8b9b]">None detected</p>
+            <p className="text-xs text-[#7f92a6]">None detected</p>
           ) : (
             <div className="space-y-1.5">
               {analysis.supernumerary.map((sup) => {
@@ -192,22 +192,22 @@ export function FindingsSidebar({
                     onMouseLeave={() => onHoverFinding(null)}
                     onClick={() => onFocusFinding(targetObj)}
                     className={cn(
-                      'w-full rounded-lg p-2.5 text-left border transition-all cursor-pointer',
+                      'w-full rounded-md p-2.5 text-left border transition-all cursor-pointer',
                       isActive
-                        ? 'bg-amber-500/20 border-amber-300 text-white'
-                        : 'bg-[#0e1920] border-[#213846] hover:border-amber-400/50'
+                        ? 'bg-[#362b10] border-[#eab308] text-[#fde6a6]'
+                        : 'bg-[#141e28] border-[#233240] hover:border-[#594418] hover:bg-[#1a2734]'
                     )}
                   >
                     <div className="flex items-center justify-between">
-                      <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-amber-300">
+                      <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#f0c35e]">
                         <Sparkles className="h-3.5 w-3.5" />
                         {sup.name}
                       </span>
-                      <span className="font-mono text-[10px] text-[#8aa4b3]">
+                      <span className="font-mono tabular-nums text-[10px] text-[#7f92a6]">
                         {Math.round(sup.confidence * 100)}%
                       </span>
                     </div>
-                    <p className="mt-1 text-[11px] text-[#8aa4b3]">
+                    <p className="mt-1 text-[11px] text-[#94a6b8]">
                       {sup.regionLabel}
                     </p>
                   </button>
@@ -218,18 +218,18 @@ export function FindingsSidebar({
         </section>
 
         {/* Dental Implants + 4-Class Condition Badges & Alerts */}
-        <section className="rounded-xl border border-[#213846] bg-[#13222b] p-3">
+        <section className="rounded-lg border border-[#1c2834] bg-[#101820] p-3">
           <div className="flex items-center justify-between mb-2">
-            <h3 className="text-xs font-semibold text-[#d9eaf2]">
+            <h3 className="text-xs font-semibold text-[#e8eef4]">
               Dental Implants
             </h3>
-            <span className="text-[11px] font-mono text-[#7a97a7]">
+            <span className="text-[11px] font-mono tabular-nums text-[#7f92a6]">
               {analysis.implants.length} fixtures
             </span>
           </div>
 
           {analysis.implants.length === 0 ? (
-            <p className="text-xs text-[#6e8b9b]">No dental implants present</p>
+            <p className="text-xs text-[#7f92a6]">No dental implants present</p>
           ) : (
             <div className="space-y-2">
               {analysis.implants.map((imp) => {
@@ -256,22 +256,22 @@ export function FindingsSidebar({
                     onMouseLeave={() => onHoverFinding(null)}
                     onClick={() => onFocusFinding(targetObj)}
                     className={cn(
-                      'w-full rounded-lg p-2.5 text-left border transition-all cursor-pointer',
+                      'w-full rounded-md p-2.5 text-left border transition-all cursor-pointer',
                       isActive
-                        ? 'bg-[#1a3340] border-teal-300 shadow-[0_0_12px_rgba(45,212,191,0.22)]'
-                        : 'bg-[#0e1920] border-[#213846] hover:border-[#35596e]'
+                        ? 'bg-[#112a31] border-[#1f5c63]'
+                        : 'bg-[#141e28] border-[#233240] hover:bg-[#1a2734] hover:border-[#2d3f50]'
                     )}
                   >
                     <div className="flex items-center justify-between gap-2">
                       <div className="flex items-center gap-2 min-w-0">
                         {imp.severity === 'critical' ? (
-                          <AlertOctagon className="h-4 w-4 text-rose-400 shrink-0" />
+                          <AlertOctagon className="h-4 w-4 text-[#f58a99] shrink-0" />
                         ) : imp.severity === 'warning' ? (
-                          <AlertTriangle className="h-4 w-4 text-amber-400 shrink-0" />
+                          <AlertTriangle className="h-4 w-4 text-[#f0c35e] shrink-0" />
                         ) : (
-                          <CheckCircle2 className="h-4 w-4 text-emerald-400 shrink-0" />
+                          <CheckCircle2 className="h-4 w-4 text-[#5fd4a7] shrink-0" />
                         )}
-                        <span className="text-xs font-semibold text-[#e6f1f5] truncate">
+                        <span className="text-xs font-semibold text-[#e8eef4] truncate">
                           {imp.label}
                         </span>
                       </div>
@@ -280,10 +280,10 @@ export function FindingsSidebar({
                         className={cn(
                           'shrink-0 rounded-full px-2 py-0.5 text-[10px] font-semibold border',
                           imp.severity === 'critical'
-                            ? 'bg-rose-500/20 text-rose-300 border-rose-500/45'
+                            ? 'bg-[#2c1218] text-[#f58a99] border-[#5c212e]'
                             : imp.severity === 'warning'
-                            ? 'bg-orange-500/20 text-orange-300 border-orange-500/45'
-                            : 'bg-emerald-500/15 text-emerald-300 border-emerald-500/40'
+                            ? 'bg-[#2b1a0f] text-[#f59f5c] border-[#5e3418]'
+                            : 'bg-[#0e2620] text-[#5fd4a7] border-[#1f5745]'
                         )}
                       >
                         {imp.statusLabel}
@@ -302,7 +302,7 @@ export function FindingsSidebar({
                         <CircleDot className="h-2.5 w-2.5" />
                         Class: {condStyle.label}
                       </span>
-                      <span className="font-mono text-[#7a97a7]">
+                      <span className="font-mono tabular-nums text-[#7f92a6]">
                         Conf {Math.round(imp.confidence * 100)}%
                       </span>
                     </div>
@@ -315,12 +315,12 @@ export function FindingsSidebar({
 
         {/* Structural Anomaly Alerts (Crestal / Periapical / Peri-implantitis) */}
         {analysis.structuralAnomalies.length > 0 && (
-          <section className="rounded-xl border border-[#213846] bg-[#13222b] p-3">
+          <section className="rounded-lg border border-[#1c2834] bg-[#101820] p-3">
             <div className="flex items-center justify-between mb-2">
-              <h3 className="text-xs font-semibold text-[#d9eaf2]">
+              <h3 className="text-xs font-semibold text-[#e8eef4]">
                 Structural Anomaly Alerts
               </h3>
-              <span className="text-[11px] font-mono text-rose-300">
+              <span className="text-[11px] font-mono tabular-nums font-semibold text-[#f58a99]">
                 {analysis.structuralAnomalies.length} alerts
               </span>
             </div>
@@ -346,10 +346,10 @@ export function FindingsSidebar({
                     onMouseLeave={() => onHoverFinding(null)}
                     onClick={() => onFocusFinding(targetObj)}
                     className={cn(
-                      'w-full rounded-lg p-2.5 text-left border transition-all cursor-pointer',
+                      'w-full rounded-md p-2.5 text-left border transition-all cursor-pointer',
                       isActive
-                        ? 'bg-rose-500/15 border-rose-300'
-                        : 'bg-[#0e1920] border-[#213846] hover:border-rose-400/50'
+                        ? 'bg-[#2c1218] border-[#f43f5e]'
+                        : 'bg-[#141e28] border-[#233240] hover:border-[#5c212e] hover:bg-[#1a2734]'
                     )}
                   >
                     <div className="flex items-center justify-between gap-2">
@@ -357,17 +357,17 @@ export function FindingsSidebar({
                         className={cn(
                           'text-xs font-semibold',
                           anom.severity === 'critical'
-                            ? 'text-rose-300'
-                            : 'text-amber-300'
+                            ? 'text-[#f58a99]'
+                            : 'text-[#f0c35e]'
                         )}
                       >
                         {anom.label}
                       </span>
-                      <span className="font-mono text-[10px] text-[#9ab3c2]">
+                      <span className="font-mono tabular-nums text-[10px] text-[#7f92a6]">
                         Site #{anom.affectedFdi}
                       </span>
                     </div>
-                    <p className="mt-1 text-[11px] text-[#8aa4b3] leading-snug">
+                    <p className="mt-1 text-[11px] text-[#94a6b8] leading-snug">
                       {anom.description}
                     </p>
                   </button>
@@ -378,16 +378,16 @@ export function FindingsSidebar({
         )}
 
         {/* 4-Class Condition Legend / Filter Badges */}
-        <section className="rounded-xl border border-[#213846] bg-[#13222b] p-3">
+        <section className="rounded-lg border border-[#1c2834] bg-[#101820] p-3">
           <div className="flex items-center justify-between mb-2">
-            <h3 className="text-xs font-semibold text-[#d9eaf2]">
+            <h3 className="text-xs font-semibold text-[#e8eef4]">
               Condition Legend
             </h3>
             {conditionFilter && (
               <button
                 type="button"
                 onClick={() => onToggleConditionFilter(conditionFilter)}
-                className="text-[10px] text-teal-300 hover:underline cursor-pointer"
+                className="text-[10px] font-medium text-[#5ecad0] hover:underline cursor-pointer"
               >
                 Clear filter
               </button>
@@ -403,10 +403,10 @@ export function FindingsSidebar({
                   type="button"
                   onClick={() => onToggleConditionFilter(cond.key)}
                   className={cn(
-                    'flex items-center justify-between rounded-lg px-2.5 py-2 border text-left transition-all cursor-pointer',
+                    'flex items-center justify-between rounded-md px-2.5 py-2 border text-left transition-all cursor-pointer',
                     isSelected
-                      ? 'bg-[#1a3441] border-teal-400 text-white'
-                      : 'bg-[#0e1920] border-[#213846] hover:border-[#34576b] text-[#c7dde8]'
+                      ? 'bg-[#112a31] border-[#1f5c63] text-[#5ecad0]'
+                      : 'bg-[#141e28] border-[#233240] hover:bg-[#1a2734] hover:border-[#2d3f50] text-[#c5d1dc]'
                   )}
                 >
                   <div className="flex items-center gap-2 min-w-0">
@@ -418,7 +418,7 @@ export function FindingsSidebar({
                       {cond.label}
                     </span>
                   </div>
-                  <span className="font-mono text-[10px] text-[#8aa4b3] ml-1">
+                  <span className="font-mono tabular-nums text-[10px] text-[#7f92a6] ml-1">
                     {count}
                   </span>
                 </button>

@@ -65,6 +65,7 @@ interface OpgViewerProps {
   onToggleFdi: () => void;
   onQuickUploadClick: () => void;
   focusRequest: { target: DiagnosticTarget; nonce: number } | null;
+  isAnalyzing?: boolean;
 }
 
 const ARCH_CALIBRATION_MM = 148; // Approx panoramic arch horizontal span in mm across 1000 units
@@ -84,6 +85,7 @@ export function OpgViewer({
   onToggleFdi,
   onQuickUploadClick,
   focusRequest,
+  isAnalyzing = false,
 }: OpgViewerProps) {
   const viewportRef = useRef<HTMLDivElement | null>(null);
   const svgRef = useRef<SVGSVGElement | null>(null);
@@ -144,11 +146,17 @@ export function OpgViewer({
     []
   );
 
-  const handleWheel = (e: React.WheelEvent<HTMLDivElement>) => {
-    e.preventDefault();
-    const delta = e.deltaY < 0 ? 0.14 : -0.14;
-    setZoom((prev) => Number(Math.min(4, Math.max(0.75, prev + delta)).toFixed(2)));
-  };
+  useEffect(() => {
+    const el = viewportRef.current;
+    if (!el) return;
+    const handleWheel = (e: WheelEvent) => {
+      e.preventDefault();
+      const delta = e.deltaY < 0 ? 0.14 : -0.14;
+      setZoom((prev) => Number(Math.min(4, Math.max(0.75, prev + delta)).toFixed(2)));
+    };
+    el.addEventListener('wheel', handleWheel, { passive: false });
+    return () => el.removeEventListener('wheel', handleWheel);
+  }, []);
 
   const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
     if (e.button !== 0) return;
@@ -259,17 +267,17 @@ export function OpgViewer({
   const highlightFdi = hoveredTarget?.fdi ?? activeTarget?.fdi ?? null;
 
   return (
-    <section className="enterprise-viewer flex-1 min-w-0 flex flex-col relative overflow-hidden">
+    <section className="enterprise-viewer flex-1 min-w-0 flex flex-col relative overflow-hidden print:hidden">
       {/* Top Viewer Controls Bar */}
-      <div className="enterprise-viewer-toolbar h-12 shrink-0 border-b px-3 sm:px-4 flex items-center justify-between gap-3 print:hidden">
+      <div className="enterprise-viewer-toolbar min-h-12 h-12 shrink-0 border-b border-[#1c2834] bg-[#0d141b] px-3 sm:px-4 flex items-center justify-between gap-2 print:hidden">
         {/* Left: Brightness & Contrast quick slider */}
-        <div className="flex items-center gap-3 min-w-0">
-          <div className="flex items-center gap-2">
-            <Sun className="h-4 w-4 text-teal-300 shrink-0" />
-            <span className="hidden xl:inline text-[11px] font-medium text-[#8aa4b3]">
+        <div className="flex items-center gap-2 min-w-0">
+          <div className="flex items-center gap-1.5">
+            <Sun className="h-4 w-4 text-[#5ecad0] shrink-0" />
+            <span className="hidden 2xl:inline text-[11px] font-medium text-[#94a6b8]">
               Brightness
             </span>
-            <div className="w-24 sm:w-28">
+            <div className="w-20 sm:w-24 xl:w-20 2xl:w-24">
               <Slider
                 value={[brightness]}
                 min={50}
@@ -282,17 +290,17 @@ export function OpgViewer({
                 aria-label="Brightness"
               />
             </div>
-            <span className="text-[11px] font-mono text-[#7a97a7] w-9">
+            <span className="text-[11px] font-mono tabular-nums text-[#8598ac] w-8 sm:w-9 shrink-0">
               {brightness}%
             </span>
           </div>
 
-          <div className="hidden xl:flex items-center gap-2 pl-2 border-l border-[#213846]">
-            <Contrast className="h-4 w-4 text-teal-300 shrink-0" />
-            <span className="hidden xl:inline text-[11px] font-medium text-[#8aa4b3]">
+          <div className="hidden xl:flex items-center gap-1.5 pl-2 border-l border-[#1c2834]">
+            <Contrast className="h-4 w-4 text-[#5ecad0] shrink-0" />
+            <span className="hidden 2xl:inline text-[11px] font-medium text-[#94a6b8]">
               Contrast
             </span>
-            <div className="w-24">
+            <div className="w-20 2xl:w-24">
               <Slider
                 value={[contrast]}
                 min={60}
@@ -305,7 +313,7 @@ export function OpgViewer({
                 aria-label="Contrast"
               />
             </div>
-            <span className="text-[11px] font-mono text-[#7a97a7] w-9">
+            <span className="text-[11px] font-mono tabular-nums text-[#8598ac] w-8 sm:w-9 shrink-0">
               {contrast}%
             </span>
           </div>
@@ -314,25 +322,25 @@ export function OpgViewer({
             <button
               type="button"
               onClick={handleResetFilters}
-              className="text-[11px] text-teal-300 hover:text-teal-200 inline-flex items-center gap-1 px-2 py-1 rounded bg-[#162934] border border-[#244152] cursor-pointer"
+              className="text-[11px] text-[#5ecad0] hover:text-[#e8eef4] inline-flex items-center gap-1 px-2 py-1 rounded-md bg-[#141e28] hover:bg-[#1a2734] border border-[#233240] hover:border-[#2d3f50] cursor-pointer shrink-0 transition-colors"
             >
               <RotateCcw className="h-3 w-3" />
-              <span className="hidden sm:inline">Reset</span>
+              <span className="hidden 2xl:inline">Reset</span>
             </button>
           )}
         </div>
 
         {/* Right: Quick overlay toggles & upload */}
-        <div className="flex items-center gap-1.5 sm:gap-2">
+        <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
           <button
             type="button"
             onClick={onToggleMasks}
             aria-label={showMasks ? 'Hide segmentation masks' : 'Show segmentation masks'}
             className={cn(
-              'inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-medium border transition-colors cursor-pointer',
+              'inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-medium border transition-colors cursor-pointer whitespace-nowrap',
               showMasks
-                ? 'bg-teal-500/15 border-teal-400/50 text-teal-200'
-                : 'bg-[#13222b] border-[#243d4c] text-[#8aa4b3] hover:text-[#d5e6ef]'
+                ? 'bg-[#112a31] border-[#1f5c63] text-[#5ecad0]'
+                : 'bg-[#141e28] border-[#233240] text-[#94a6b8] hover:bg-[#1a2734] hover:border-[#2d3f50] hover:text-[#e8eef4]'
             )}
           >
             {showMasks ? <Eye className="h-3.5 w-3.5" /> : <EyeOff className="h-3.5 w-3.5" />}
@@ -344,10 +352,10 @@ export function OpgViewer({
             onClick={onToggleFdi}
             aria-label={showFdi ? 'Hide FDI labels' : 'Show FDI labels'}
             className={cn(
-              'inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-medium border transition-colors cursor-pointer',
+              'inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-medium border transition-colors cursor-pointer whitespace-nowrap',
               showFdi
-                ? 'bg-teal-500/15 border-teal-400/50 text-teal-200'
-                : 'bg-[#13222b] border-[#243d4c] text-[#8aa4b3] hover:text-[#d5e6ef]'
+                ? 'bg-[#112a31] border-[#1f5c63] text-[#5ecad0]'
+                : 'bg-[#141e28] border-[#233240] text-[#94a6b8] hover:bg-[#1a2734] hover:border-[#2d3f50] hover:text-[#e8eef4]'
             )}
           >
             <Hash className="h-3.5 w-3.5" />
@@ -356,8 +364,9 @@ export function OpgViewer({
 
           <button
             type="button"
+            disabled={isAnalyzing}
             onClick={onQuickUploadClick}
-            className="hidden 2xl:inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-medium bg-[#18313d] hover:bg-[#1e3d4c] border border-teal-500/40 text-teal-200 transition-colors cursor-pointer"
+            className="hidden 2xl:inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-medium bg-[#112a31] hover:bg-[#173a43] disabled:opacity-60 disabled:cursor-not-allowed border border-[#1f5c63] text-[#5ecad0] transition-colors cursor-pointer whitespace-nowrap"
           >
             <Upload className="h-3.5 w-3.5" />
             <span>Upload New Scan</span>
@@ -368,13 +377,12 @@ export function OpgViewer({
       {/* Main Panoramic Radiograph Viewport */}
       <div
         ref={viewportRef}
-        onWheel={handleWheel}
         onPointerDown={handlePointerDown}
         onPointerMove={handlePointerMove}
         onPointerUp={handlePointerUp}
         onPointerLeave={handlePointerUp}
         className={cn(
-          'relative flex-1 flex items-center justify-center overflow-hidden select-none bg-[radial-gradient(circle_at_center,#101d25_0%,#070d11_100%)]',
+          'relative flex-1 min-h-[340px] sm:min-h-[400px] lg:min-h-0 flex items-center justify-center overflow-hidden select-none pb-20 sm:pb-0 bg-[radial-gradient(circle_at_center,#0d161d_0%,#070b0f_100%)]',
           activeTool === 'pan' || (zoom > 1 && activeTool === 'inspect')
             ? isDraggingPan
               ? 'cursor-grabbing'
@@ -386,10 +394,10 @@ export function OpgViewer({
       >
         {/* Subtle clinical grid backdrop */}
         <div
-          className="pointer-events-none absolute inset-0 opacity-20"
+          className="pointer-events-none absolute inset-0 opacity-15"
           style={{
             backgroundImage:
-              'linear-gradient(to right, #1b313e 1px, transparent 1px), linear-gradient(to bottom, #1b313e 1px, transparent 1px)',
+              'linear-gradient(to right, #16212c 1px, transparent 1px), linear-gradient(to bottom, #16212c 1px, transparent 1px)',
             backgroundSize: '36px 36px',
           }}
         />
@@ -402,7 +410,7 @@ export function OpgViewer({
           }}
         >
           <div
-            className="relative rounded-md overflow-hidden border border-[#243c4a] shadow-[0_12px_48px_rgba(0,0,0,0.75)] bg-black"
+            className="relative rounded-md overflow-hidden border border-[#1c2834] shadow-[0_12px_48px_rgba(0,0,0,0.75)] bg-black"
             style={{
               aspectRatio: `${scan.imageWidth} / ${scan.imageHeight}`,
               width: 'min(860px, 86vw)',
@@ -858,13 +866,13 @@ export function OpgViewer({
 
         {/* Floating Diagnostic Inspection HUD (Top-Left) */}
         {displayedTooltip && (
-          <div className="pointer-events-none absolute top-3 left-3 max-w-xs rounded-xl border border-[#2a4a5c] bg-[#0e1c24]/92 backdrop-blur-md px-3.5 py-2.5 shadow-xl">
+          <div className="pointer-events-none absolute top-3 left-3 max-w-xs rounded-lg border border-[#233240] bg-[#0d141b]/92 backdrop-blur-md px-3.5 py-2.5 shadow-[0_8px_24px_rgba(0,0,0,0.45)]">
             <div className="flex items-center justify-between gap-3">
-              <span className="text-xs font-semibold text-[#e6f1f5]">
+              <span className="text-xs font-semibold text-[#e8eef4]">
                 {displayedTooltip.label}
               </span>
               {displayedTooltip.confidence !== undefined && (
-                <span className="font-mono text-[10px] text-teal-300 bg-teal-500/15 px-1.5 py-0.5 rounded">
+                <span className="font-mono tabular-nums text-[10px] font-semibold text-[#5ecad0] bg-[#112a31] border border-[#1f5c63] px-1.5 py-0.5 rounded">
                   {Math.round(displayedTooltip.confidence * 100)}% AI
                 </span>
               )}
@@ -883,7 +891,7 @@ export function OpgViewer({
                 </span>
               )}
               {displayedTooltip.detail && (
-                <span className="text-[11px] text-[#9ab3c2]">
+                <span className="text-[11px] text-[#94a6b8]">
                   {displayedTooltip.detail}
                 </span>
               )}
@@ -891,48 +899,61 @@ export function OpgViewer({
           </div>
         )}
 
-        {/* Tool Mode Hint (Top-Center when Measure or Annotate active) */}
-        {(activeTool === 'measure' || activeTool === 'annotate') && (
-          <div className="absolute top-3 left-1/2 -translate-x-1/2 rounded-full bg-[#11232d]/95 border border-teal-500/40 px-3.5 py-1 text-[11px] text-teal-200 shadow-lg">
-            {activeTool === 'measure'
-              ? pendingMeasureStart
-                ? 'Click end point on OPG to complete distance measurement'
-                : 'Ruler active: click start point on OPG'
-              : 'Annotate active: click anywhere on OPG to place a clinical note'}
+        {/* Stacked Tool Mode Hint & Annotation Pin Popover (never overlap) */}
+        {(activeTool === 'measure' || activeTool === 'annotate' || pendingPinPoint) && (
+          <div className="pointer-events-none absolute top-3 left-1/2 -translate-x-1/2 z-20 flex flex-col items-center gap-2 w-[calc(100%-1.5rem)] max-w-md px-1">
+            {(activeTool === 'measure' || activeTool === 'annotate') && (
+              <div className="rounded-full bg-[#0d141b]/92 backdrop-blur-md border border-[#1f5c63] px-3.5 py-1 text-[11px] font-medium text-[#5ecad0] shadow-[0_8px_24px_rgba(0,0,0,0.45)] text-center">
+                {activeTool === 'measure'
+                  ? pendingMeasureStart
+                    ? 'Click end point on OPG to complete distance measurement'
+                    : 'Ruler active: click start point on OPG'
+                  : 'Annotate active: click anywhere on OPG to place a clinical note'}
+              </div>
+            )}
+
+            {pendingPinPoint && (
+              <div
+                className="pointer-events-auto flex flex-wrap sm:flex-nowrap items-center justify-center gap-2 w-full rounded-lg border border-[#233240] bg-[#0d141b]/95 backdrop-blur-md p-2.5 shadow-[0_8px_24px_rgba(0,0,0,0.45)]"
+                onPointerDown={(e) => e.stopPropagation()}
+              >
+                <input
+                  type="text"
+                  autoFocus
+                  value={pinDraft}
+                  onChange={(e) => setPinDraft(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter') savePendingPin();
+                    if (e.key === 'Escape') setPendingPinPoint(null);
+                  }}
+                  placeholder="Enter clinical callout note..."
+                  aria-label="Clinical annotation note"
+                  className="min-w-0 flex-1 w-full sm:w-56 rounded-md bg-[#141e28] border border-[#233240] px-2.5 py-1.5 text-xs text-[#e8eef4] placeholder:text-[#6b7e92] focus:outline-none focus:border-[#22a8b0]"
+                />
+                <div className="flex items-center gap-1.5 shrink-0">
+                  <button
+                    type="button"
+                    onClick={savePendingPin}
+                    className="rounded-md bg-[#0d7a7f] hover:bg-[#119197] text-[#f0fafa] font-semibold text-xs px-2.5 py-1.5 cursor-pointer whitespace-nowrap shrink-0 transition-colors"
+                  >
+                    Add Pin
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setPendingPinPoint(null)}
+                    className="rounded-md border border-[#233240] bg-[#141e28] hover:bg-[#1a2734] text-[#94a6b8] font-medium text-xs px-2 py-1.5 cursor-pointer whitespace-nowrap shrink-0 transition-colors"
+                  >
+                    Cancel
+                  </button>
+                </div>
+              </div>
+            )}
           </div>
         )}
 
-        {/* Inline Note Input Dialog when dropping an annotation pin */}
-        {pendingPinPoint && (
-          <div
-            className="absolute top-14 left-1/2 -translate-x-1/2 z-20 flex items-center gap-2 rounded-xl border border-teal-400/60 bg-[#102029] p-2.5 shadow-2xl"
-            onPointerDown={(e) => e.stopPropagation()}
-          >
-            <input
-              type="text"
-              autoFocus
-              value={pinDraft}
-              onChange={(e) => setPinDraft(e.target.value)}
-              onKeyDown={(e) => {
-                if (e.key === 'Enter') savePendingPin();
-                if (e.key === 'Escape') setPendingPinPoint(null);
-              }}
-              placeholder="Enter clinical callout note..."
-              className="w-56 rounded-md bg-[#0a141a] border border-[#244050] px-2.5 py-1.5 text-xs text-[#e6f1f5] placeholder:text-[#668292] focus:outline-none focus:border-teal-400"
-            />
-            <button
-              type="button"
-              onClick={savePendingPin}
-              className="rounded-md bg-teal-500 hover:bg-teal-400 text-[#051a18] font-semibold text-xs px-2.5 py-1.5 cursor-pointer"
-            >
-              Add Pin
-            </button>
-          </div>
-        )}
-
-        {/* Right Vertical Annotation & Measurement Toolbar */}
+        {/* Annotation & Measurement Toolbar (horizontal bottom dock below sm, right vertical on sm+) */}
         <div
-          className="absolute right-3 top-1/2 -translate-y-1/2 flex flex-col gap-1 rounded-xl border border-[#243d4c] bg-[#101e26]/92 backdrop-blur p-1.5 shadow-xl print:hidden"
+          className="absolute bottom-14 left-1/2 -translate-x-1/2 flex flex-row items-center gap-0.5 rounded-lg border border-[#233240] bg-[#0d141b]/92 backdrop-blur-md p-1 shadow-[0_8px_24px_rgba(0,0,0,0.45)] print:hidden sm:bottom-auto sm:left-auto sm:translate-x-0 sm:right-3 sm:top-1/2 sm:-translate-y-1/2 sm:flex-col sm:gap-1 sm:p-1.5"
           onPointerDown={(e) => e.stopPropagation()}
         >
           <ToolIconButton
@@ -972,7 +993,7 @@ export function OpgViewer({
             <Pencil className="h-4 w-4" />
           </ToolIconButton>
 
-          <div className="my-0.5 h-px bg-[#213846]" />
+          <div className="mx-0.5 w-px h-5 sm:mx-0 sm:my-0.5 sm:w-full sm:h-px bg-[#1c2834]" />
 
           <ToolIconButton
             label={showMasks ? 'Hide Segmentation Masks' : 'Show Segmentation Masks'}
@@ -1007,36 +1028,37 @@ export function OpgViewer({
                 setPendingMeasureStart(null);
               }}
             >
-              <Trash2 className="h-4 w-4 text-rose-400" />
+              <Trash2 className="h-4 w-4 text-[#f58a99]" />
             </ToolIconButton>
           )}
         </div>
 
         {/* Bottom Floating Pan/Zoom Control Pill */}
         <div
-          className="absolute bottom-3 left-1/2 -translate-x-1/2 flex items-center gap-1 rounded-xl border border-[#243d4c] bg-[#101e26]/92 backdrop-blur px-2.5 py-1.5 shadow-xl print:hidden"
+          className="absolute bottom-3 left-1/2 -translate-x-1/2 flex items-center gap-1 rounded-lg border border-[#233240] bg-[#0d141b]/92 backdrop-blur-md px-2.5 py-1.5 shadow-[0_8px_24px_rgba(0,0,0,0.45)] print:hidden"
           onPointerDown={(e) => e.stopPropagation()}
         >
           <button
             type="button"
             onClick={() => setShowAdjustments((s) => !s)}
-            className="p-1.5 rounded-md text-[#8aa4b3] hover:text-teal-300 hover:bg-[#192e3a] transition-colors cursor-pointer"
+            className="p-1.5 rounded-md text-[#94a6b8] hover:text-[#5ecad0] hover:bg-[#1a2734] transition-colors cursor-pointer"
             title="Radiograph Windowing"
+            aria-label="Radiograph windowing presets"
           >
             <Sun className="h-4 w-4" />
           </button>
-          <div className="h-4 w-px bg-[#243d4c] mx-0.5" />
+          <div className="h-4 w-px bg-[#233240] mx-0.5" />
           <button
             type="button"
             onClick={() =>
               setZoom((z) => Number(Math.max(0.75, z - 0.25).toFixed(2)))
             }
-            className="p-1.5 rounded-md text-[#b8cdd9] hover:text-teal-300 hover:bg-[#192e3a] transition-colors cursor-pointer"
+            className="p-1.5 rounded-md text-[#94a6b8] hover:text-[#5ecad0] hover:bg-[#1a2734] transition-colors cursor-pointer"
             aria-label="Zoom out"
           >
             <ZoomOut className="h-4 w-4" />
           </button>
-          <span className="px-2 font-mono text-xs text-[#d5e6ef] min-w-[50px] text-center">
+          <span className="px-2 font-mono tabular-nums text-xs font-medium text-[#e8eef4] min-w-[50px] text-center">
             {Math.round(zoom * 100)}%
           </span>
           <button
@@ -1044,7 +1066,7 @@ export function OpgViewer({
             onClick={() =>
               setZoom((z) => Number(Math.min(4, z + 0.25).toFixed(2)))
             }
-            className="p-1.5 rounded-md text-[#b8cdd9] hover:text-teal-300 hover:bg-[#192e3a] transition-colors cursor-pointer"
+            className="p-1.5 rounded-md text-[#94a6b8] hover:text-[#5ecad0] hover:bg-[#1a2734] transition-colors cursor-pointer"
             aria-label="Zoom in"
           >
             <ZoomIn className="h-4 w-4" />
@@ -1052,7 +1074,7 @@ export function OpgViewer({
           <button
             type="button"
             onClick={handleResetView}
-            className="p-1.5 rounded-md text-[#8aa4b3] hover:text-teal-300 hover:bg-[#192e3a] transition-colors cursor-pointer"
+            className="p-1.5 rounded-md text-[#94a6b8] hover:text-[#5ecad0] hover:bg-[#1a2734] transition-colors cursor-pointer"
             title="Reset zoom and pan"
             aria-label="Reset zoom"
           >
@@ -1063,10 +1085,10 @@ export function OpgViewer({
         {/* Optional quick windowing preset popover */}
         {showAdjustments && (
           <div
-            className="absolute bottom-14 left-1/2 -translate-x-1/2 rounded-xl border border-[#284556] bg-[#102029]/95 p-3 shadow-2xl flex items-center gap-2 text-xs print:hidden"
+            className="absolute bottom-[6.25rem] sm:bottom-14 left-1/2 -translate-x-1/2 rounded-lg border border-[#233240] bg-[#0d141b]/95 backdrop-blur-md p-3 shadow-[0_8px_24px_rgba(0,0,0,0.45)] flex items-center gap-2 text-xs print:hidden z-20"
             onPointerDown={(e) => e.stopPropagation()}
           >
-            <span className="text-[#8aa4b3] font-medium">Presets:</span>
+            <span className="text-[#7f92a6] font-medium">Presets:</span>
             <button
               type="button"
               onClick={() => {
@@ -1074,7 +1096,12 @@ export function OpgViewer({
                 setContrast(108);
                 setInverted(false);
               }}
-              className="px-2 py-1 rounded bg-[#18303c] hover:bg-[#1e3d4c] text-[#d5e6ef] cursor-pointer"
+              className={cn(
+                'px-2 py-1 rounded-md border transition-colors cursor-pointer whitespace-nowrap',
+                brightness === 105 && contrast === 108 && !inverted
+                  ? 'bg-[#112a31] border-[#1f5c63] text-[#5ecad0] font-medium'
+                  : 'bg-[#141e28] border-[#233240] hover:bg-[#1a2734] hover:text-[#e8eef4] text-[#94a6b8]'
+              )}
             >
               Standard
             </button>
@@ -1085,7 +1112,12 @@ export function OpgViewer({
                 setContrast(145);
                 setInverted(false);
               }}
-              className="px-2 py-1 rounded bg-[#18303c] hover:bg-[#1e3d4c] text-[#d5e6ef] cursor-pointer"
+              className={cn(
+                'px-2 py-1 rounded-md border transition-colors cursor-pointer whitespace-nowrap',
+                brightness === 96 && contrast === 145 && !inverted
+                  ? 'bg-[#112a31] border-[#1f5c63] text-[#5ecad0] font-medium'
+                  : 'bg-[#141e28] border-[#233240] hover:bg-[#1a2734] hover:text-[#e8eef4] text-[#94a6b8]'
+              )}
             >
               Bone Detail
             </button>
@@ -1096,7 +1128,12 @@ export function OpgViewer({
                 setContrast(128);
                 setInverted(true);
               }}
-              className="px-2 py-1 rounded bg-[#18303c] hover:bg-[#1e3d4c] text-[#d5e6ef] cursor-pointer"
+              className={cn(
+                'px-2 py-1 rounded-md border transition-colors cursor-pointer whitespace-nowrap',
+                brightness === 115 && contrast === 128 && inverted
+                  ? 'bg-[#112a31] border-[#1f5c63] text-[#5ecad0] font-medium'
+                  : 'bg-[#141e28] border-[#233240] hover:bg-[#1a2734] hover:text-[#e8eef4] text-[#94a6b8]'
+              )}
             >
               Endo Invert
             </button>
@@ -1125,15 +1162,15 @@ function ToolIconButton({
         onClick={onClick}
         aria-label={label}
         className={cn(
-          'h-8 w-8 rounded-lg flex items-center justify-center transition-colors cursor-pointer',
+          'h-7 w-7 sm:h-8 sm:w-8 rounded-md flex items-center justify-center transition-colors cursor-pointer shrink-0 border',
           active
-            ? 'bg-teal-500/20 text-teal-300 border border-teal-400/50'
-            : 'text-[#8aa4b3] hover:text-[#e6f1f5] hover:bg-[#192d38]'
+            ? 'bg-[#112a31] text-[#5ecad0] border-[#1f5c63]'
+            : 'border-transparent text-[#94a6b8] hover:text-[#e8eef4] hover:bg-[#1a2734]'
         )}
       >
         {children}
       </TooltipTrigger>
-      <TooltipContent side="left" className="text-xs bg-[#0d181e] border-[#264252] text-[#e6f1f5]">
+      <TooltipContent side="left" className="text-xs">
         {label}
       </TooltipContent>
     </Tooltip>
