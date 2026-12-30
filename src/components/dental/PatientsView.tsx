@@ -29,7 +29,7 @@ export function PatientsView({
   });
 
   return (
-    <div className="flex-1 overflow-y-auto p-6 max-w-6xl w-full mx-auto space-y-5">
+    <div className="enterprise-data-view flex-1 overflow-y-auto p-6 max-w-6xl w-full mx-auto space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
           <h1 className="text-lg font-semibold text-[#e6f1f5]">

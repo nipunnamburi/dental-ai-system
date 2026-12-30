@@ -259,9 +259,9 @@ export function OpgViewer({
   const highlightFdi = hoveredTarget?.fdi ?? activeTarget?.fdi ?? null;
 
   return (
-    <section className="flex-1 min-w-0 flex flex-col bg-[#090e13] relative overflow-hidden">
+    <section className="enterprise-viewer flex-1 min-w-0 flex flex-col relative overflow-hidden">
       {/* Top Viewer Controls Bar */}
-      <div className="h-12 shrink-0 border-b border-[#26323d] bg-[#101720] px-3 sm:px-4 flex items-center justify-between gap-3 print:hidden">
+      <div className="enterprise-viewer-toolbar h-12 shrink-0 border-b px-3 sm:px-4 flex items-center justify-between gap-3 print:hidden">
         {/* Left: Brightness & Contrast quick slider */}
         <div className="flex items-center gap-3 min-w-0">
           <div className="flex items-center gap-2">
@@ -287,7 +287,7 @@ export function OpgViewer({
             </span>
           </div>
 
-          <div className="hidden md:flex items-center gap-2 pl-2 border-l border-[#213846]">
+          <div className="hidden xl:flex items-center gap-2 pl-2 border-l border-[#213846]">
             <Contrast className="h-4 w-4 text-teal-300 shrink-0" />
             <span className="hidden xl:inline text-[11px] font-medium text-[#8aa4b3]">
               Contrast
@@ -327,6 +327,7 @@ export function OpgViewer({
           <button
             type="button"
             onClick={onToggleMasks}
+            aria-label={showMasks ? 'Hide segmentation masks' : 'Show segmentation masks'}
             className={cn(
               'inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-medium border transition-colors cursor-pointer',
               showMasks
@@ -335,12 +336,13 @@ export function OpgViewer({
             )}
           >
             {showMasks ? <Eye className="h-3.5 w-3.5" /> : <EyeOff className="h-3.5 w-3.5" />}
-            <span className="hidden sm:inline">Masks</span>
+            <span className="hidden xl:inline">Masks</span>
           </button>
 
           <button
             type="button"
             onClick={onToggleFdi}
+            aria-label={showFdi ? 'Hide FDI labels' : 'Show FDI labels'}
             className={cn(
               'inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-medium border transition-colors cursor-pointer',
               showFdi
@@ -349,13 +351,13 @@ export function OpgViewer({
             )}
           >
             <Hash className="h-3.5 w-3.5" />
-            <span className="hidden sm:inline">FDI</span>
+            <span className="hidden xl:inline">FDI</span>
           </button>
 
           <button
             type="button"
             onClick={onQuickUploadClick}
-            className="hidden sm:inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-medium bg-[#18313d] hover:bg-[#1e3d4c] border border-teal-500/40 text-teal-200 transition-colors cursor-pointer"
+            className="hidden 2xl:inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-medium bg-[#18313d] hover:bg-[#1e3d4c] border border-teal-500/40 text-teal-200 transition-colors cursor-pointer"
           >
             <Upload className="h-3.5 w-3.5" />
             <span>Upload New Scan</span>

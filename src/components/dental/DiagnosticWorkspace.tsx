@@ -23,6 +23,7 @@ import {
   analyzeRadiograph,
   getInitialScanCases,
 } from '@/lib/mock-analysis';
+import { cn } from '@/lib/utils';
 import type {
   AnalyzedScanRecord,
   AppNavTab,
@@ -177,7 +178,7 @@ export function DiagnosticWorkspace() {
   };
 
   return (
-    <div className="min-h-screen lg:h-screen flex flex-col bg-[#0b1117] text-[#edf2f5] lg:overflow-hidden">
+    <div className="enterprise-shell min-h-screen lg:h-screen flex flex-col lg:overflow-hidden">
       <TopNavBar
         activeTab={activeTab}
         onTabChange={setActiveTab}
@@ -201,7 +202,87 @@ export function DiagnosticWorkspace() {
       />
 
       {activeTab === 'dashboard' && (
-        <main className="flex-1 min-h-0 flex flex-col lg:flex-row overflow-hidden">
+        <div className="enterprise-dashboard">
+          <section className="enterprise-context">
+            <p className="enterprise-context-kicker">
+              Clinical workspace <span className="mx-1.5 text-[#b8c5cc]">/</span>
+              Imaging review
+            </p>
+            <div className="enterprise-context-row">
+              <div>
+                <h1 className="enterprise-context-title">Diagnostic workspace</h1>
+                <p className="enterprise-context-subtitle">
+                  Review panoramic imaging and AI-assisted clinical findings
+                </p>
+              </div>
+              <div className="enterprise-case-identity">
+                <span className="enterprise-case-avatar" aria-hidden="true">
+                  {activeRecord.scan.patient.name
+                    .split(/\s+/)
+                    .map((part) => part[0] ?? '')
+                    .slice(0, 2)
+                    .join('')
+                    .toUpperCase()}
+                </span>
+                <div>
+                  <p className="enterprise-case-name">
+                    {activeRecord.scan.patient.name}
+                  </p>
+                  <p className="enterprise-case-id">
+                    Patient ID {activeRecord.scan.patient.id}
+                  </p>
+                </div>
+                <span
+                  className={cn(
+                    'ml-2 inline-flex items-center rounded-full border px-2.5 py-1 text-[10px] font-semibold',
+                    filteredAnalysis.overallRisk === 'High'
+                      ? 'border-rose-200 bg-rose-50 text-rose-700'
+                      : filteredAnalysis.overallRisk === 'Moderate'
+                      ? 'border-amber-200 bg-amber-50 text-amber-700'
+                      : 'border-emerald-200 bg-emerald-50 text-emerald-700'
+                  )}
+                >
+                  {filteredAnalysis.overallRisk} risk
+                </span>
+              </div>
+            </div>
+            <div className="enterprise-metrics" aria-label="Case overview">
+              <div className="enterprise-metric">
+                <div>
+                  <p className="enterprise-metric-label">Scan reference</p>
+                  <p className="enterprise-metric-value font-mono">
+                    {activeRecord.scan.scanCode}
+                  </p>
+                </div>
+              </div>
+              <div className="enterprise-metric">
+                <div>
+                  <p className="enterprise-metric-label">Teeth segmented</p>
+                  <p className="enterprise-metric-value">
+                    {filteredAnalysis.teeth.length}
+                  </p>
+                </div>
+              </div>
+              <div className="enterprise-metric">
+                <div>
+                  <p className="enterprise-metric-label">Implants</p>
+                  <p className="enterprise-metric-value">
+                    {filteredAnalysis.implants.length}
+                  </p>
+                </div>
+              </div>
+              <div className="enterprise-metric enterprise-metric-alert">
+                <div>
+                  <p className="enterprise-metric-label">Structural alerts</p>
+                  <p className="enterprise-metric-value">
+                    {filteredAnalysis.structuralAnomalies.length}
+                  </p>
+                </div>
+              </div>
+            </div>
+          </section>
+
+        <main className="enterprise-dashboard-grid flex flex-1 min-h-0 flex-col overflow-hidden lg:flex-row">
           <PatientSidebar
             records={records}
             activeScanId={activeRecord.scan.id}
@@ -231,7 +312,7 @@ export function DiagnosticWorkspace() {
             />
 
             {/* Bottom Action Bar */}
-            <footer className="h-14 shrink-0 border-t border-[#26323d] bg-[#101720] px-4 flex items-center justify-between gap-3 print:hidden">
+            <footer className="enterprise-dashboard-footer h-14 shrink-0 border-t px-4 flex items-center justify-between gap-3 print:hidden">
               <div className="hidden sm:flex items-center gap-3 text-xs text-[#8aa4b3] min-w-0">
                 <span className="inline-flex items-center gap-1.5 font-mono text-teal-300">
                   <FileCheck2 className="h-4 w-4 shrink-0" />
@@ -280,6 +361,7 @@ export function DiagnosticWorkspace() {
             onToggleConditionFilter={handleToggleConditionFilter}
           />
         </main>
+        </div>
       )}
 
       {activeTab === 'patients' && (

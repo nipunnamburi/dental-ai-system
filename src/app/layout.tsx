@@ -29,7 +29,7 @@ export default function RootLayout({
       lang="en"
       className={`${geistSans.variable} ${geistMono.variable} dark h-full antialiased`}
     >
-      <body className="min-h-full bg-[#0d181e] text-[#e6f1f5] flex flex-col">
+      <body className="min-h-full bg-[#f3f6f8] text-[#182733] flex flex-col">
         <TooltipProvider delay={180}>{children}</TooltipProvider>
       </body>
     </html>

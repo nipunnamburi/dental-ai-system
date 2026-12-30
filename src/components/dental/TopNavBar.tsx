@@ -43,24 +43,37 @@ export function TopNavBar({
   const modelsList = backendHealth ? Object.values(backendHealth.models) : [];
   const loadedModels = modelsList.filter((m) => m.status === 'loaded').length;
   const totalModels = modelsList.length;
+  const clinicianInitials = clinicianName
+    .replace(/^Dr\.\s*/, '')
+    .split(/\s+/)
+    .map((part) => part[0] ?? '')
+    .join('')
+    .slice(0, 2)
+    .toUpperCase();
 
   return (
-    <header className="h-[64px] shrink-0 border-b border-[#26323d] bg-[#101720] px-4 lg:px-6 flex items-center justify-between print:hidden">
-      {/* Brand + Clinician */}
+    <header className="enterprise-topbar shrink-0 border-b px-4 lg:px-7 flex items-center justify-between gap-5 print:hidden">
       <div className="flex items-center gap-3 min-w-0">
-        <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-[#18312f] border border-[#2d655d] text-[#67d8c7]">
+        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[10px] bg-[#e7f4f1] border border-[#cde5e0] text-[#087f75]">
           <ScanLine className="h-5 w-5" />
         </div>
-        <div className="flex items-center gap-2.5 min-w-0">
-          <span className="font-semibold tracking-tight text-[#f3f6f8] text-sm sm:text-[15px] truncate">
-            Radiology Console
+        <div className="flex flex-col min-w-0 leading-none">
+          <span className="font-semibold tracking-tight text-[#1c303c] text-sm sm:text-[15px] truncate">
+            Dental<span className="text-[#087f75]">AI</span>
           </span>
-          <span className="hidden sm:inline text-[#385869]">|</span>
-          <div className="hidden sm:flex items-center gap-2">
-            <span className="inline-flex h-2 w-2 rounded-full bg-teal-400 shadow-[0_0_8px_#2dd4bf]" />
-            <span className="text-xs sm:text-sm font-medium text-[#b5ccd8]">
+          <span className="mt-1.5 hidden sm:block text-[9px] font-semibold tracking-[0.13em] text-[#71818d]">
+            CLINICAL IMAGING
+          </span>
+        </div>
+        <div className="hidden lg:flex items-center gap-2 border-l border-[#e1e8ec] pl-4">
+          <span className="grid h-8 w-8 place-items-center rounded-full bg-[#edf3f5] text-[10px] font-bold text-[#3d5665]">
+            {clinicianInitials}
+          </span>
+          <div className="leading-tight">
+            <span className="block text-xs font-semibold text-[#263946]">
               {clinicianName}
             </span>
+            <span className="block text-[10px] text-[#71818d]">Clinician</span>
           </div>
           <button
             type="button"
@@ -69,24 +82,24 @@ export function TopNavBar({
             className={cn(
               'hidden md:inline-flex items-center gap-1.5 rounded-full border px-2 py-0.5 text-[10px] font-mono transition-colors cursor-pointer',
               backendState === 'online' && loadedModels === totalModels && totalModels > 0
-                ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-300'
+                ? 'border-emerald-200 bg-emerald-50 text-emerald-700'
                 : backendState === 'online'
-                ? 'border-amber-500/40 bg-amber-500/10 text-amber-300'
+                ? 'border-amber-200 bg-amber-50 text-amber-700'
                 : backendState === 'offline'
-                ? 'border-rose-500/40 bg-rose-500/10 text-rose-300'
-                : 'border-[#284556] bg-[#13222b] text-[#8aa4b3]'
+                ? 'border-rose-200 bg-rose-50 text-rose-700'
+                : 'border-[#dce4e9] bg-[#f7f9fa] text-[#64748b]'
             )}
           >
             <span
               className={cn(
                 'h-1.5 w-1.5 rounded-full',
                 backendState === 'online' && loadedModels === totalModels && totalModels > 0
-                  ? 'bg-emerald-400'
+                  ? 'bg-emerald-500'
                   : backendState === 'online'
-                  ? 'bg-amber-400'
+                  ? 'bg-amber-500'
                   : backendState === 'offline'
-                  ? 'bg-rose-400'
-                  : 'bg-[#7a97a7] animate-pulse'
+                  ? 'bg-rose-500'
+                  : 'bg-[#94a3b8] animate-pulse'
               )}
             />
             {backendState === 'online'
@@ -98,8 +111,7 @@ export function TopNavBar({
         </div>
       </div>
 
-      {/* Navigation Tabs */}
-      <nav className="flex items-center gap-1 sm:gap-2 h-full">
+      <nav aria-label="Primary navigation" className="flex items-center gap-1 sm:gap-1.5">
         {NAV_ITEMS.map(({ id, label, icon: Icon }) => {
           const active = activeTab === id;
           return (
@@ -107,22 +119,21 @@ export function TopNavBar({
               key={id}
               type="button"
               onClick={() => onTabChange(id)}
+              aria-label={label}
+              aria-current={active ? 'page' : undefined}
               className={cn(
-                'relative h-full px-2.5 sm:px-3.5 inline-flex items-center gap-1.5 text-xs sm:text-sm font-medium transition-colors cursor-pointer',
+                'relative h-9 rounded-lg px-2.5 sm:px-3 inline-flex items-center gap-2 text-xs sm:text-[13px] font-medium transition-colors cursor-pointer',
                 active
-                  ? 'text-teal-300'
-                  : 'text-[#8aa4b3] hover:text-[#d5e6ef]'
+                  ? 'bg-[#e7f4f1] text-[#087f75]'
+                  : 'text-[#647583] hover:bg-[#f2f6f7] hover:text-[#243947]'
               )}
             >
               <Icon className="h-4 w-4 shrink-0" />
-              <span className="hidden md:inline">{label}</span>
+              <span className="hidden xl:inline">{label}</span>
               {id === 'patients' && (
-                <span className="hidden lg:inline-flex items-center justify-center rounded-full bg-[#192e3a] px-1.5 py-0.5 text-[10px] font-mono text-[#9ec0d1]">
+                <span className="hidden lg:inline-flex items-center justify-center rounded-full bg-white px-1.5 py-0.5 text-[10px] font-mono text-[#657784]">
                   {scanCount}
                 </span>
-              )}
-              {active && (
-                <span className="absolute bottom-0 left-1 right-1 h-0.5 rounded-full bg-teal-400 shadow-[0_0_8px_rgba(45,212,191,0.7)]" />
               )}
             </button>
           );

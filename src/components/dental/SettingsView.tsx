@@ -26,7 +26,7 @@ export function SettingsView({
   onRefreshHealth,
 }: SettingsViewProps) {
   return (
-    <div className="flex-1 overflow-y-auto p-6 max-w-3xl w-full mx-auto space-y-5">
+    <div className="enterprise-data-view flex-1 overflow-y-auto p-6 max-w-3xl w-full mx-auto space-y-5">
       <div>
         <h1 className="text-lg font-semibold text-[#e6f1f5]">
           Diagnostic Viewer Settings
